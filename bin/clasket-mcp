@@ -1,0 +1,3 @@
+#!/usr/bin/env node
+// Runs the compiled stdio MCP server directly with Node.
+import "../dist/mcp.js";

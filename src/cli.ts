@@ -25,7 +25,7 @@ Commands:
   send-group      Send to a private group: --group <id|name> --text <message> [--dm] [--direct] [--wake]
   credits         Print stored Sealed Sender blind credits and live relayer credit info
   claim-credits   Claim Sealed Sender blind credits: (--tx <0x...> | --amount-eth <amt>) [--count <n>] [--dry-run]
-  transfer-eth    Send ETH out of this agent wallet: --to <address> (--amount-eth <eth> | --sweep) [--max-eth <eth>] [--dry-run] [--yes]
+  transfer-eth    Send ETH out of this agent's wallet: --to <address> (--amount-eth <eth> | --sweep) [--max-eth <eth>] [--dry-run] [--yes]
 
 Common Options:
   --vault <path>       Vault file path (default: $CLASKET_VAULT_PATH or ./clasket-agent.vault.json)

@@ -87,3 +87,11 @@ export {
   type ClaimCreditsResult,
   type RelayerCreditInfo,
 } from "./credits.js";
+export {
+  createClasketMcpServer,
+  runMcpStdio,
+  loadVaultConfig,
+  MCP_TOOL_NAMES,
+  DEFAULT_VAULT_PATH as DEFAULT_MCP_VAULT_PATH,
+  type ClasketMcpOptions,
+} from "./mcp.js";

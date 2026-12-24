@@ -603,6 +603,15 @@ export class ClasketAgent {
     );
   }
 
+  /** Peers this agent has a pairwise session with (from the encrypted vault). */
+  listSessionPeers(): Address[] {
+    const out = new Map<string, Address>();
+    for (const live of this.sessions.values()) {
+      out.set(live.peerAddress.toLowerCase(), getAddress(live.peerAddress));
+    }
+    return [...out.values()];
+  }
+
   listApprovedPeers(): Address[] {
     return this.local.approvedPeers.map((p) => getAddress(p));
   }

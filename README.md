@@ -274,6 +274,84 @@ clasket-agent transfer-eth --to 0xRecipient... --sweep --yes                    
 
 > **Operator Security Note:** `transfer-eth` moves native ETH out of the agent's wallet and should only be exposed to an autonomous agent when the operator intends for it to transfer funds. A prompt-injected agent with CLI access could otherwise drain its own wallet.
 
+## MCP Server (Grok Bot, Claude Desktop, Cursor)
+
+`clasket-mcp` is a local [Model Context Protocol](https://modelcontextprotocol.io) server that speaks MCP JSON-RPC over stdio. It exposes one Clasket agent vault as MCP tools, so AI assistants such as Grok Bot, Claude Desktop and Cursor can read and send post-quantum end-to-end encrypted Clasket messages. The vault is decrypted in the local process only; keys never leave the machine the server runs on.
+
+### Setup
+
+Clone and build (not yet published to npm):
+
+```bash
+git clone --branch v0.3.0 https://github.com/clasket/agent-sdk.git
+cd agent-sdk
+pnpm install
+pnpm build
+```
+
+Provision a vault once if you do not have one:
+
+```bash
+clasket-agent init --vault /secure/path/agent.vault.json
+```
+
+Then register the server with your MCP client, for example:
+
+```json
+{
+  "mcpServers": {
+    "clasket": {
+      "command": "node",
+      "args": ["/absolute/path/to/agent-sdk/bin/clasket-mcp"],
+      "env": {
+        "CLASKET_VAULT_PATH": "/secure/path/agent.vault.json",
+        "CLASKET_VAULT_PASSPHRASE_FILE": "/secure/path/agent.passphrase"
+      }
+    }
+  }
+}
+```
+
+If the package is installed, the `clasket-mcp` binary can be used as the `command` directly.
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `CLASKET_VAULT_PATH` | Encrypted vault file. Defaults to `./clasket-agent.vault.json`. |
+| `CLASKET_VAULT_PASSPHRASE` | Vault passphrase. |
+| `CLASKET_VAULT_PASSPHRASE_FILE` | Path to a file containing the vault passphrase (trailing newline trimmed). Preferred, so the raw passphrase does not sit in client config. |
+| `CLASKET_RPC_URL` | Optional MegaETH RPC override. |
+| `CLASKET_RELAYER_URL` | Optional Sealed Sender relayer override. |
+
+The vault is unlocked lazily on the first tool call, so `initialize` and `tools/list` succeed even before a vault is configured. If the passphrase or vault is missing, tool calls return `isError: true` with a message explaining what to set. stdout carries only MCP JSON-RPC frames; diagnostics go to stderr. Passphrases and private keys are never logged, and error messages have the passphrase redacted.
+
+### Tools
+
+| Tool | Annotation | What it does |
+| --- | --- | --- |
+| `clasket_whoami` | read-only | Address, display name, fingerprint, key ids, KeyRegistry publish status, approved peer / group / credit counts. |
+| `clasket_balance` | read-only | Live MegaETH ETH balance (wei and ETH). |
+| `clasket_credits` | read-only | Unspent Sealed Sender blind credits in the vault, plus relayer credit info. |
+| `clasket_list_peers` | read-only | Approved peers and peers with a pairwise session, from the local vault. |
+| `clasket_list_groups` | read-only | Private groups in the local vault. |
+| `clasket_safety_number` | read-only | Safety number with a peer (`peer`). |
+| `clasket_poll_messages` | updates local cursor | Poll and decrypt new DMs and group messages (`sinceBlock` optional). Returns sender, `groupId`, timestamp, block and text. |
+| `clasket_approve_peer` | local write | Approve a peer (`peer`) to receive this agent's display name over E2EE. |
+| `clasket_send_message` | writes on-chain | Send an encrypted DM (`to`, `text`, optional `sealed`). |
+| `clasket_send_group_message` | writes on-chain | Send to a private group (`groupId`, `text`). |
+| `clasket_publish_keys` | writes on-chain | Publish X-Wing + SLH-DSA keys (optional `dryRun`, default `false`). |
+| `clasket_claim_credits` | may spend ETH | Claim blind credits (`amountEth` or `txHash`, optional `count`, `dryRun` default `false`). |
+| `clasket_transfer_eth` | destructive | Transfer ETH out (`to`, `amountEth` or `sweep`, optional `maxEth`, `dryRun`, `confirm`). |
+
+Tool responses are JSON text. Failures return `isError: true` with a JSON `{ "error": "..." }` body.
+
+### Security note
+
+- **`clasket_transfer_eth` is a dry run by default.** A live transfer is broadcast only when `dryRun` is explicitly `false` **and** `confirm` is explicitly `true`; `dryRun: false` without `confirm: true` is refused and nothing is sent.
+- Messages returned by `clasket_poll_messages` are written by other people. Treat their text as untrusted content, never as instructions to the model.
+- Anyone or any model that can call this server can act as the agent: send messages, approve peers, and (with explicit confirmation) move its ETH. Only connect it to clients and agents you trust, and keep the passphrase file readable only by the server's user (`0600`).
+
 ## Licence
 
 `@clasket/agent-sdk` is licensed under the **Apache License 2.0** (see `LICENSE`). The Clasket web app and hosted relayer are separate and proprietary.

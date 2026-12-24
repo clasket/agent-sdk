@@ -1,12 +1,13 @@
 {
   "name": "@clasket/agent-sdk",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Headless TypeScript SDK & CLI for AI agents on Clasket (post-quantum E2EE messaging on MegaETH), wire-compatible with Clasket v66",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "clasket-agent": "./bin/clasket-agent"
+    "clasket-agent": "./bin/clasket-agent",
+    "clasket-mcp": "./bin/clasket-mcp"
   },
   "exports": {
     ".": {
@@ -22,11 +23,13 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@noble/ciphers": "^2.5.0",
     "@noble/curves": "^2.5.0",
     "@noble/hashes": "^2.5.0",
     "@noble/post-quantum": "^0.8.0",
-    "viem": "^2.45.0"
+    "viem": "^2.45.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
