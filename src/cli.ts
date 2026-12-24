@@ -1,5 +1,5 @@
 import { createInterface } from "node:readline";
-import { formatEther, getAddress, type Address } from "viem";
+import { formatEther, getAddress, parseEther, type Address } from "viem";
 import { ClasketAgent } from "./agent.js";
 import { resolveNetworkConfig } from "./config.js";
 import type { ClasketNetworkConfig, ReceivedMessage } from "./types.js";
@@ -25,6 +25,7 @@ Commands:
   send-group      Send to a private group: --group <id|name> --text <message> [--dm] [--direct] [--wake]
   credits         Print stored Sealed Sender blind credits and live relayer credit info
   claim-credits   Claim Sealed Sender blind credits: (--tx <0x...> | --amount-eth <amt>) [--count <n>] [--dry-run]
+  transfer-eth    Send ETH out of this agent wallet: --to <address> (--amount-eth <eth> | --sweep) [--max-eth <eth>] [--dry-run] [--yes]
 
 Common Options:
   --vault <path>       Vault file path (default: $CLASKET_VAULT_PATH or ./clasket-agent.vault.json)
@@ -32,6 +33,15 @@ Common Options:
   --relayer <url>      Override Sealed Sender relayer URL (default: https://relayer.clasket.com)
   --json               Output machine-readable JSON
   --wake               Also send a content-free Web Push wake ping after sending
+
+ETH transfers:
+  transfer-eth moves native ETH out of the agent's wallet. Use --dry-run to preview first.
+  A live transfer (without --dry-run) is refused unless --yes is also given.
+  --sweep sends the whole balance minus a buffered gas fee reserve (estimated fee + 20%).
+
+  Operator Security Note: transfer-eth moves native ETH out of the agent's wallet and
+  should only be exposed to an autonomous agent when the operator intends for it to
+  transfer funds. A prompt-injected agent with CLI access could otherwise drain its wallet.
 
 Passphrase:
   Set CLASKET_VAULT_PASSPHRASE in the environment, pipe via stdin, or enter at the hidden prompt.
@@ -572,6 +582,72 @@ export async function runCli(argv: string[]): Promise<number> {
         );
       }
       return 0;
+    }
+
+    case "transfer-eth": {
+      const usageTransfer =
+        "Usage: clasket-agent transfer-eth --to <address> (--amount-eth <eth> | --sweep) [--max-eth <eth>] [--dry-run] [--yes] [--json]";
+      const to = getStringFlag(flags, "to");
+      const amountEth = getStringFlag(flags, "amount-eth");
+      const sweep = Boolean(flags["sweep"]);
+      const maxEth = getStringFlag(flags, "max-eth");
+      const dryRun = Boolean(flags["dry-run"]);
+      const yes = Boolean(flags["yes"]);
+      if (!to) throw new Error("--to <address> is required\n" + usageTransfer);
+      if ((amountEth !== undefined) === sweep) throw new Error("provide exactly one of --amount-eth <eth> or --sweep\n" + usageTransfer);
+      if (amountEth !== undefined && !/^\d+(\.\d+)?$/.test(amountEth.trim())) {
+        throw new Error("--amount-eth must be a positive decimal ETH amount");
+      }
+      if (amountEth !== undefined && parseEther(amountEth.trim()) <= 0n) {
+        throw new Error("--amount-eth must be greater than zero");
+      }
+      if (!dryRun && !yes) {
+        process.stderr.write(
+          "Refusing live ETH transfer without --yes. Re-run with --dry-run to preview, or add --yes to send. No transaction was sent.\n",
+        );
+        return 1;
+      }
+      const result = await agent.transferEth({
+        to,
+        ...(amountEth !== undefined ? { amountEth: amountEth.trim() } : {}),
+        ...(sweep ? { sweep: true } : {}),
+        ...(maxEth !== undefined ? { maxEth } : {}),
+        dryRun,
+      });
+      const out = {
+        dryRun: result.dryRun,
+        from: result.from,
+        to: result.to,
+        sweep: result.sweep,
+        amountWei: result.amountWei.toString(),
+        amountEth: result.amountEth,
+        estimatedFeeWei: result.estimatedFeeWei.toString(),
+        estimatedFeeEth: result.estimatedFeeEth,
+        feeReserveWei: result.feeReserveWei.toString(),
+        feeReserveEth: formatEther(result.feeReserveWei),
+        balanceBeforeWei: result.balanceBeforeWei.toString(),
+        balanceBeforeEth: formatEther(result.balanceBeforeWei),
+        balanceAfterWei: result.balanceAfterWei.toString(),
+        balanceAfterEth: formatEther(result.balanceAfterWei),
+        txHash: result.txHash ?? null,
+        status: result.status ?? null,
+      };
+      if (asJson) {
+        process.stdout.write(JSON.stringify(out, null, 2) + "\n");
+      } else {
+        process.stdout.write(
+          (result.dryRun ? "Dry run (no transaction sent)\n" : "ETH transfer " + result.status + "\n") +
+            "From:            " + out.from + "\n" +
+            "To:              " + out.to + "\n" +
+            "Amount:          " + out.amountEth + " ETH (" + out.amountWei + " wei)" + (out.sweep ? " [sweep]" : "") + "\n" +
+            "Estimated fee:   " + out.estimatedFeeEth + " ETH (" + out.estimatedFeeWei + " wei)\n" +
+            (out.sweep ? "Fee reserve:     " + out.feeReserveEth + " ETH (estimate + 20% buffer)\n" : "") +
+            "Balance before:  " + out.balanceBeforeEth + " ETH\n" +
+            (result.dryRun ? "Balance after:   " + out.balanceAfterEth + " ETH (projected)\n" : "Balance after:   " + out.balanceAfterEth + " ETH\n") +
+            (out.txHash ? "Tx:              " + out.txHash + "\n" : ""),
+        );
+      }
+      return result.dryRun || result.status !== "reverted" ? 0 : 1;
     }
 
     default:

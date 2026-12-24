@@ -41,6 +41,8 @@ export type {
   SendMessageOptions,
   SendResult,
   SerializedAgentSession,
+  TransferEthParams,
+  TransferEthResult,
   WatchHandle,
   WatchOptions,
 } from "./types.js";

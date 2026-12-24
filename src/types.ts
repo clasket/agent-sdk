@@ -380,7 +380,19 @@ export interface ClasketTransport {
     toBlock: bigint;
   }): Promise<OnChainDirectMessageEvent[]>;
   /** Optional: plain ETH transfer for blind-credit deposits. */
-  sendNativeTransfer?(params: { privateKeyHex: Hex; to: Address; value: bigint }): Promise<Hex>;
+  sendNativeTransfer?(params: {
+    privateKeyHex: Hex;
+    to: Address;
+    value: bigint;
+    gas?: bigint;
+    maxFeePerGas?: bigint;
+  }): Promise<Hex>;
+  /** Optional read-only gas/fee estimate for a plain ETH transfer. */
+  estimateNativeTransferFee?(params: {
+    from: Address;
+    to: Address;
+    value: bigint;
+  }): Promise<{ gasLimit: bigint; maxFeePerGas: bigint; estimatedFeeWei: bigint }>;
   waitForReceipt?(hash: Hex, timeoutMs?: number): Promise<{ status: "success" | "reverted" }>;
   /** Optional read-only deposit lookup. */
   getDepositTransaction?(hash: Hex): Promise<{
@@ -400,4 +412,42 @@ export interface ClasketTransport {
     fromBlock: bigint;
     toBlock: bigint;
   }): Promise<OnChainSealedPacketEvent[]>;
+}
+
+export interface TransferEthParams {
+  /** Recipient address (checksummed or lowercase). Zero address and self-transfers are rejected. */
+  to: Address | string;
+  /** Amount in ETH as a decimal string, e.g. "0.000001". Exactly one of amountEth, amountWei, sweep. */
+  amountEth?: string;
+  /** Amount in wei. Exactly one of amountEth, amountWei, sweep. */
+  amountWei?: bigint;
+  /** Send the whole balance minus a buffered gas fee reserve (estimated fee + 20%). */
+  sweep?: boolean;
+  /** Optional safety cap in ETH; the transfer is refused if the amount to send exceeds it. */
+  maxEth?: string;
+  /** Quote balance, amount, fee and remainder without broadcasting any transaction. */
+  dryRun?: boolean;
+}
+
+export interface TransferEthResult {
+  dryRun: boolean;
+  from: Address;
+  to: Address;
+  sweep: boolean;
+  amountWei: bigint;
+  amountEth: string;
+  estimatedFeeWei: bigint;
+  estimatedFeeEth: string;
+  /** Fee reserved for gas (estimated fee + 20% buffer); used as the sweep reserve. */
+  feeReserveWei: bigint;
+  gasLimit: bigint;
+  maxFeePerGas: bigint;
+  balanceBeforeWei: bigint;
+  /**
+   * Dry run: projected balance after amount + estimated fee. Live: actual balance after the
+   * transaction is mined.
+   */
+  balanceAfterWei: bigint;
+  txHash?: Hex;
+  status?: "success" | "reverted" | "unknown";
 }

@@ -29,7 +29,7 @@ function normalizeHex(hex: string): Hex {
 }
 
 /**
- * Live MegaETH (or compatible EVM L2) transport using viem + Cloudflare relayer.
+ * Live MegaETH (or compatible EVM L2) transport using viem + the Clasket Sealed Sender relayer.
  */
 export class MegaEthTransport implements ClasketTransport {
   readonly config: ClasketNetworkConfig;
@@ -72,15 +72,67 @@ export class MegaEthTransport implements ClasketTransport {
     return this.publicClient.getBlockNumber();
   }
 
-  /** Send a plain ETH transfer (used for Sealed Sender credit deposits to the relayer treasury). */
-  async sendNativeTransfer(params: { privateKeyHex: Hex; to: Address; value: bigint }): Promise<Hex> {
+  /**
+   * Send a plain ETH transfer (used for Sealed Sender credit deposits to the relayer treasury
+   * and for `transferEth`). Optional explicit `gas` / `maxFeePerGas` let a sweep pin its
+   * maximum fee so it cannot fail because the fee rose between estimation and broadcast.
+   */
+  async sendNativeTransfer(params: {
+    privateKeyHex: Hex;
+    to: Address;
+    value: bigint;
+    gas?: bigint;
+    maxFeePerGas?: bigint;
+  }): Promise<Hex> {
     const { client, account } = this.walletFor(params.privateKeyHex);
     return client.sendTransaction({
       account,
       chain: this.chain,
       to: params.to,
       value: params.value,
+      ...(params.gas !== undefined ? { gas: params.gas } : {}),
+      ...(params.maxFeePerGas !== undefined
+        ? { maxFeePerGas: params.maxFeePerGas, type: "eip1559" as const }
+        : {}),
     });
+  }
+
+  /**
+   * Read-only gas/fee estimate for a plain ETH transfer: live `estimateGas` plus
+   * `estimateFeesPerGas` (falling back to `getGasPrice`). Sends no transaction.
+   */
+  async estimateNativeTransferFee(params: {
+    from: Address;
+    to: Address;
+    value: bigint;
+  }): Promise<{ gasLimit: bigint; maxFeePerGas: bigint; estimatedFeeWei: bigint }> {
+    let gasLimit: bigint;
+    try {
+      gasLimit = await this.publicClient.estimateGas({
+        account: params.from,
+        to: params.to,
+        value: params.value,
+      });
+    } catch {
+      // Estimating with a value the sender cannot afford fails on balance; the gas for a plain
+      // transfer does not depend on the value, so retry with zero value.
+      gasLimit = await this.publicClient.estimateGas({
+        account: params.from,
+        to: params.to,
+        value: 0n,
+      });
+    }
+    let maxFeePerGas: bigint | undefined;
+    try {
+      const fees = await this.publicClient.estimateFeesPerGas();
+      maxFeePerGas = fees.maxFeePerGas;
+    } catch {
+      maxFeePerGas = undefined;
+    }
+    if (maxFeePerGas === undefined || maxFeePerGas <= 0n) {
+      maxFeePerGas = await this.publicClient.getGasPrice();
+    }
+    return { gasLimit, maxFeePerGas, estimatedFeeWei: gasLimit * maxFeePerGas };
   }
 
   async waitForReceipt(hash: Hex, timeoutMs = 120_000): Promise<{ status: "success" | "reverted" }> {
@@ -401,6 +453,79 @@ export class MockClasketTransport implements ClasketTransport {
 
   async getBlockNumber(): Promise<bigint> {
     return this.blockNumber;
+  }
+
+  // ------------------------------------------------ native ETH transfers (mock)
+
+  /** Mock fee model: plain transfer gas 21000 at 1 gwei unless overridden. */
+  mockGasLimit = 21_000n;
+  mockMaxFeePerGas = 1_000_000_000n;
+  /** Recorded native transfers (value, fee charged, explicit fee params). */
+  readonly nativeTransfers: Array<{
+    from: Address;
+    to: Address;
+    value: bigint;
+    fee: bigint;
+    gas?: bigint;
+    maxFeePerGas?: bigint;
+    txHash: Hex;
+  }> = [];
+  private readonly nativeReceipts = new Map<string, "success" | "reverted">();
+  /** Force the next native transfer receipt to be "reverted". */
+  revertNextNativeTransfer = false;
+
+  async estimateNativeTransferFee(_params: {
+    from: Address;
+    to: Address;
+    value: bigint;
+  }): Promise<{ gasLimit: bigint; maxFeePerGas: bigint; estimatedFeeWei: bigint }> {
+    return {
+      gasLimit: this.mockGasLimit,
+      maxFeePerGas: this.mockMaxFeePerGas,
+      estimatedFeeWei: this.mockGasLimit * this.mockMaxFeePerGas,
+    };
+  }
+
+  async sendNativeTransfer(params: {
+    privateKeyHex: Hex;
+    to: Address;
+    value: bigint;
+    gas?: bigint;
+    maxFeePerGas?: bigint;
+  }): Promise<Hex> {
+    const from = privateKeyToAccount(normalizeHex(params.privateKeyHex)).address;
+    const gas = params.gas ?? this.mockGasLimit;
+    const price = params.maxFeePerGas ?? this.mockMaxFeePerGas;
+    // Charge the actual mock price, capped by an explicit maxFeePerGas.
+    const chargedPrice = price < this.mockMaxFeePerGas ? price : this.mockMaxFeePerGas;
+    const fee = this.mockGasLimit * chargedPrice;
+    void gas;
+    const bal = await this.getBalance(from);
+    if (bal < params.value + fee) {
+      throw new Error("insufficient funds for gas * price + value");
+    }
+    const txHash = this.nextTx();
+    const reverted = this.revertNextNativeTransfer;
+    this.revertNextNativeTransfer = false;
+    this.setBalance(from, bal - fee - (reverted ? 0n : params.value));
+    if (!reverted) {
+      this.setBalance(params.to, (await this.getBalance(params.to)) + params.value);
+    }
+    this.nativeTransfers.push({
+      from,
+      to: params.to,
+      value: params.value,
+      fee,
+      ...(params.gas !== undefined ? { gas: params.gas } : {}),
+      ...(params.maxFeePerGas !== undefined ? { maxFeePerGas: params.maxFeePerGas } : {}),
+      txHash,
+    });
+    this.nativeReceipts.set(txHash.toLowerCase(), reverted ? "reverted" : "success");
+    return txHash;
+  }
+
+  async waitForReceipt(hash: Hex): Promise<{ status: "success" | "reverted" }> {
+    return { status: this.nativeReceipts.get(hash.toLowerCase()) ?? "success" };
   }
 
   async getRegistryKeys(address: Address): Promise<PeerRegistryKeys> {

@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { encodeFunctionData, getAddress, type Address, type Hex } from "viem";
+import { encodeFunctionData, formatEther, getAddress, isAddress, parseEther, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import {
   AlgorithmId,
@@ -53,6 +53,8 @@ import {
   unlockEncryptedVaultFile,
 } from "./vault.js";
 import type {
+  TransferEthParams,
+  TransferEthResult,
   AgentKeyBundle,
   AgentVaultLocalState,
   ClasketNetworkConfig,
@@ -277,6 +279,148 @@ export class ClasketAgent {
 
   async getBalance(): Promise<bigint> {
     return this.transport.getBalance(this.address);
+  }
+
+  // ------------------------------------------------------------ ETH transfers
+
+  /**
+   * Move native ETH out of this agent's wallet (e.g. sweep leftover gas ETH when retiring or
+   * rotating an agent, without exporting the private key).
+   *
+   * Exactly one of `amountEth`, `amountWei` or `sweep: true` is required. `sweep` sends the
+   * whole balance minus a buffered fee reserve (estimated fee + 20%). `maxEth` is an optional
+   * safety cap. `dryRun: true` only reads the balance and estimates the fee; it never
+   * broadcasts a transaction.
+   *
+   * Operator security note: this moves funds. Only expose it to an autonomous agent when the
+   * operator intends for that agent to be able to transfer ETH.
+   */
+  async transferEth(params: TransferEthParams): Promise<TransferEthResult> {
+    if (!params || typeof params.to !== "string" || !isAddress(params.to, { strict: false })) {
+      throw new Error("transferEth: invalid recipient address: " + String(params?.to));
+    }
+    const to = getAddress(params.to);
+    if (to === "0x0000000000000000000000000000000000000000") {
+      throw new Error("transferEth: refusing to send to the zero address");
+    }
+    if (to.toLowerCase() === this.address.toLowerCase()) {
+      throw new Error("transferEth: refusing self-transfer (recipient is this agent's own address)");
+    }
+
+    const modes = [
+      params.amountEth !== undefined,
+      params.amountWei !== undefined,
+      params.sweep === true,
+    ].filter(Boolean).length;
+    if (modes !== 1) {
+      throw new Error(
+        "transferEth: provide exactly one of amountEth, amountWei, or sweep: true",
+      );
+    }
+
+    let requestedWei: bigint | undefined;
+    if (params.amountEth !== undefined) {
+      if (typeof params.amountEth !== "string" || !/^\d+(\.\d+)?$/.test(params.amountEth.trim())) {
+        throw new Error("transferEth: invalid amountEth: " + String(params.amountEth));
+      }
+      requestedWei = parseEther(params.amountEth.trim());
+    } else if (params.amountWei !== undefined) {
+      if (typeof params.amountWei !== "bigint") {
+        throw new Error("transferEth: amountWei must be a bigint");
+      }
+      requestedWei = params.amountWei;
+    }
+    if (requestedWei !== undefined && requestedWei <= 0n) {
+      throw new Error("transferEth: amount must be greater than zero");
+    }
+
+    let maxWei: bigint | undefined;
+    if (params.maxEth !== undefined) {
+      if (typeof params.maxEth !== "string" || !/^\d+(\.\d+)?$/.test(params.maxEth.trim())) {
+        throw new Error("transferEth: invalid maxEth: " + String(params.maxEth));
+      }
+      maxWei = parseEther(params.maxEth.trim());
+      if (maxWei <= 0n) throw new Error("transferEth: maxEth must be greater than zero");
+    }
+
+    if (!this.transport.sendNativeTransfer) {
+      throw new Error("transferEth: transport does not support native ETH transfers");
+    }
+    if (!this.transport.estimateNativeTransferFee) {
+      throw new Error("transferEth: transport does not support fee estimation");
+    }
+
+    const balanceBeforeWei = await this.transport.getBalance(this.address);
+    const sweep = params.sweep === true;
+    const fee = await this.transport.estimateNativeTransferFee({
+      from: this.address,
+      to,
+      value: sweep ? 0n : requestedWei!,
+    });
+    // 20% buffer over the estimated fee so a sweep cannot fail on fee drift.
+    const bufferedMaxFeePerGas = (fee.maxFeePerGas * 120n + 99n) / 100n;
+    const feeReserveWei = fee.gasLimit * bufferedMaxFeePerGas;
+
+    let amountWei: bigint;
+    if (sweep) {
+      if (balanceBeforeWei <= feeReserveWei) {
+        throw new Error(
+          "transferEth: balance " + formatEther(balanceBeforeWei) + " ETH is insufficient to cover the gas fee reserve " + formatEther(feeReserveWei) + " ETH; nothing to sweep",
+        );
+      }
+      amountWei = balanceBeforeWei - feeReserveWei;
+    } else {
+      amountWei = requestedWei!;
+    }
+
+    if (maxWei !== undefined && amountWei > maxWei) {
+      throw new Error(
+        "transferEth: amount " + formatEther(amountWei) + " ETH exceeds the maxEth cap of " + formatEther(maxWei) + " ETH",
+      );
+    }
+
+    const requiredWei = amountWei + (sweep ? feeReserveWei : fee.estimatedFeeWei);
+    if (balanceBeforeWei < requiredWei) {
+      throw new Error(
+        "transferEth: insufficient balance: have " + formatEther(balanceBeforeWei) + " ETH, need " + formatEther(amountWei) + " ETH + `" + formatEther(fee.estimatedFeeWei) + " ETH gas",
+      );
+    }
+
+    const base = {
+      from: this.address,
+      to,
+      sweep,
+      amountWei,
+      amountEth: formatEther(amountWei),
+      estimatedFeeWei: fee.estimatedFeeWei,
+      estimatedFeeEth: formatEther(fee.estimatedFeeWei),
+      feeReserveWei,
+      gasLimit: fee.gasLimit,
+      maxFeePerGas: sweep ? bufferedMaxFeePerGas : fee.maxFeePerGas,
+      balanceBeforeWei,
+    };
+
+    if (params.dryRun) {
+      return {
+        ...base,
+        dryRun: true,
+        balanceAfterWei: balanceBeforeWei - amountWei - fee.estimatedFeeWei,
+      };
+    }
+
+    const txHash = await this.transport.sendNativeTransfer({
+      privateKeyHex: this.ethPrivateKeyHex,
+      to,
+      value: amountWei,
+      // Pin gas + buffered fee cap for sweeps so the reserved amount always covers the fee.
+      ...(sweep ? { gas: fee.gasLimit, maxFeePerGas: bufferedMaxFeePerGas } : {}),
+    });
+    let status: "success" | "reverted" | "unknown" = "unknown";
+    if (this.transport.waitForReceipt) {
+      status = (await this.transport.waitForReceipt(txHash)).status;
+    }
+    const balanceAfterWei = await this.transport.getBalance(this.address);
+    return { ...base, dryRun: false, txHash, status, balanceAfterWei };
   }
 
   // ------------------------------------------------------- Sealed Sender credits

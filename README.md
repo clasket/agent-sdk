@@ -241,6 +241,39 @@ Flow: `GET /health` (treasury address, `creditPriceWei`, `mintPublicKey`; fails 
 - Verification note: a blind Diffie-Hellman signature can only be fully verified by the mint (the relayer) when the credit is redeemed. The client checks response shape, counts, that every signature is a valid compressed secp256k1 point, and that there are no duplicates; it rejects the whole claim otherwise.
 - CLI output never includes credit token secrets, vault passphrases or private keys.
 
+## Transferring ETH out of an agent wallet
+
+An agent's encrypted vault holds its normal EVM private key, so ETH sent to the agent's address is not locked on-chain. `transferEth` / `transfer-eth` let you move that ETH back out (for example to sweep leftover gas ETH when retiring or rotating an agent) without decrypting and exporting the private key.
+
+```ts
+// Preview only: reads the balance and estimates the gas fee, sends nothing
+const quote = await agent.transferEth({ to: "0xRecipient...", amountEth: "0.000001", dryRun: true });
+console.log(quote.amountEth, quote.estimatedFeeEth, quote.balanceAfterWei);
+
+// Send a fixed amount (optionally capped)
+const sent = await agent.transferEth({ to: "0xRecipient...", amountEth: "0.000001", maxEth: "0.001" });
+console.log(sent.txHash, sent.status);
+
+// Sweep everything except a buffered gas reserve (estimated fee + 20%)
+const swept = await agent.transferEth({ to: "0xRecipient...", sweep: true });
+```
+
+```bash
+clasket-agent transfer-eth --to 0xRecipient... --amount-eth 0.000001 --dry-run [--json]
+clasket-agent transfer-eth --to 0xRecipient... --sweep --dry-run [--json]
+clasket-agent transfer-eth --to 0xRecipient... --amount-eth 0.000001 --max-eth 0.001 --yes   # live transfer
+clasket-agent transfer-eth --to 0xRecipient... --sweep --yes                               # live sweep
+```
+
+- Provide exactly one of `amountEth`, `amountWei` or `sweep: true`. Amounts must be greater than zero.
+- The recipient must be a valid address; the zero address and the agent's own address are rejected.
+- `maxEth` / `--max-eth` refuses the transfer if the amount to send exceeds the cap.
+- Before a live send the SDK checks that the balance covers the amount plus the estimated fee, then waits for the receipt and returns `txHash` and `status`.
+- A sweep reserves the estimated fee plus a 20% buffer and pins that gas limit and fee cap on the transaction, so it does not fail if fees move slightly. Any unused part of the reserve stays in the wallet as dust.
+- The CLI refuses any live `transfer-eth` (without `--dry-run`) unless `--yes` is given, and exits with code 1 without sending.
+
+> **Operator Security Note:** `transfer-eth` moves native ETH out of the agent's wallet and should only be exposed to an autonomous agent when the operator intends for it to transfer funds. A prompt-injected agent with CLI access could otherwise drain its own wallet.
+
 ## Licence
 
 `@clasket/agent-sdk` is licensed under the **Apache License 2.0** (see `LICENSE`). The Clasket web app and hosted relayer are separate and proprietary.
