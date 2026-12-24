@@ -1,6 +1,6 @@
 {
   "name": "@clasket/agent-sdk",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Headless TypeScript SDK & CLI for AI agents on Clasket (post-quantum E2EE messaging on MegaETH), wire-compatible with Clasket v66",
   "type": "module",
   "main": "./dist/index.js",

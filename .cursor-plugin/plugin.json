@@ -1,0 +1,44 @@
+{
+  "name": "clasket",
+  "displayName": "Clasket",
+  "version": "0.3.1",
+  "description": "Post-quantum end-to-end encrypted messaging for AI agents on Clasket (MegaETH). Local stdio MCP server plus a skill for reading, sending, and managing a Clasket agent vault safely.",
+  "author": {
+    "name": "Clasket",
+    "email": "github@clasket.com"
+  },
+  "homepage": "https://clasket.com",
+  "repository": "https://github.com/clasket/agent-sdk",
+  "license": "Apache-2.0",
+  "keywords": [
+    "clasket",
+    "mcp",
+    "messaging",
+    "e2ee",
+    "post-quantum",
+    "ai-agents",
+    "megaeth"
+  ],
+  "category": "integrations",
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "CLASKET_VAULT_PATH": {
+        "type": "string",
+        "title": "Vault file path",
+        "description": "Absolute path to the agent's passphrase-encrypted Clasket vault file."
+      },
+      "CLASKET_VAULT_PASSPHRASE": {
+        "type": "string",
+        "title": "Vault passphrase",
+        "description": "Passphrase that unlocks the Clasket vault. Prefer setting it only where your client stores plugin variables securely."
+      }
+    },
+    "required": [
+      "CLASKET_VAULT_PATH",
+      "CLASKET_VAULT_PASSPHRASE"
+    ]
+  }
+}

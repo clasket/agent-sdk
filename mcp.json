@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "clasket": {
+      "command": "node",
+      "args": [
+        "${CURSOR_PLUGIN_ROOT}/bin/clasket-mcp"
+      ],
+      "env": {
+        "CLASKET_VAULT_PATH": "${CLASKET_VAULT_PATH}",
+        "CLASKET_VAULT_PASSPHRASE": "${CLASKET_VAULT_PASSPHRASE}"
+      }
+    }
+  }
+}
