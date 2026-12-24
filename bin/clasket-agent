@@ -1,0 +1,3 @@
+#!/usr/bin/env node
+// Runs the compiled CLI directly with Node.
+import "../dist/cli.js";

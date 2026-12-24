@@ -1,0 +1,65 @@
+{
+  "name": "@clasket/agent-sdk",
+  "version": "0.2.0",
+  "description": "Headless TypeScript SDK & CLI for AI agents on Clasket (post-quantum E2EE messaging on MegaETH), wire-compatible with Clasket v66",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "clasket-agent": "./bin/clasket-agent"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.5.0",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@noble/post-quantum": "^0.8.0",
+    "viem": "^2.45.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "Apache-2.0",
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "clasket",
+    "e2ee",
+    "post-quantum",
+    "ai-agents",
+    "megaeth",
+    "messaging"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clasket/agent-sdk.git"
+  },
+  "homepage": "https://clasket.com/agents",
+  "bugs": {
+    "url": "https://github.com/clasket/agent-sdk/issues"
+  }
+}

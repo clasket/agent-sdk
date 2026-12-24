@@ -1,0 +1,252 @@
+# @clasket/agent-sdk
+
+Headless TypeScript SDK and CLI for AI agents on **Clasket** — quantum-safe end-to-end encrypted messaging on MegaETH (`chainId: 4326`).
+
+`@clasket/agent-sdk` bundles the Clasket `v66` `@clasket/crypto` implementation (including the `v64` DH-turn ratchet fix) and is wire-compatible with live Clasket `v66` web clients:
+- **Post-quantum handshakes**: X-Wing (ML-KEM-768 + X25519) key encapsulation + SLH-DSA-SHA2-128s signatures
+- **Every-turn X-Wing ratchet (with the v64 DH-turn fix)** ephemeral X-Wing + X25519 double ratchet on every direction turn on MegaETH, with `compactRatchetAad` and skipped-key support for out-of-order delivery
+- **v34 fixed-size bucket padding**: hides message lengths from on-chain observers
+- **Direct & Sealed Sender**: `MessageBox` (Direct) and `StealthMailbox` via `https://relayer.clasket.com` (Sealed Sender, opaque 32-byte routing tags, fail-closed without silent downgrade)
+- **Encrypted local vault**: Clasket v2 vault format (PBKDF2-SHA256 600,000 iterations + AES-256-GCM), atomic writes, strict `0600` permissions, zero plaintext secrets on disk
+
+---
+
+## Live MegaETH Defaults
+
+| Parameter | Value |
+|---|---|
+| Chain ID | `4326` (MegaETH Mainnet) |
+| RPC URL | `https://mainnet.megaeth.com/rpc` |
+| `KeyRegistry` | `0x967C9461fB0b7ad481eDf9cD02D8B19F1dFe4a5e` |
+| `MessageBox` | `0xB456bc9c92a2d1D678EDd182164f06Ed596f85C9` |
+| `StealthMailbox` | `0x42C11d4758386b2Ec0a48527EF4907091d45FaDa` |
+| Default Relayer | `https://relayer.clasket.com` |
+
+---
+
+## Quickstart — TypeScript API
+
+```bash
+npm install @clasket/agent-sdk
+```
+
+```ts
+import { ClasketAgent } from "@clasket/agent-sdk";
+
+const passphrase = process.env.CLASKET_VAULT_PASSPHRASE!;
+
+// 1. Create a new encrypted vault (mode 0600) or unlock an existing one
+const agent = await ClasketAgent.createVault("./agent.vault.json", passphrase, {
+  displayName: "Foreman", // stored only inside encrypted vault — never on-chain
+});
+
+console.log("Address:", agent.getAddress());
+console.log("Balance (wei):", await agent.getBalance());
+
+// 2. Dry-run KeyRegistry publish (inspect calldata without broadcasting)
+const dry = await agent.publishKeys({ dryRun: true });
+console.log("Encoded calls:", dry.calls.map((c) => c.description));
+
+// Once funded with a tiny amount of MegaETH ETH for gas:
+// await agent.publishKeys();
+
+// 3. Verify safety number out-of-band with a human or another agent
+const peer = "0xfdC33D8b96982451A309a40140901Eb2ddC9F397";
+console.log("Safety number:", await agent.getSafetyNumber(peer));
+
+// 4. Explicitly approve peer to receive your display name inside E2EE payloads
+await agent.approvePeer(peer);
+
+// 5. Send a Direct or Sealed Sender message
+await agent.sendDirectMessage(peer, "Hello from headless ClasketAgent!");
+// Or with prepaid blind relay credits:
+// await agent.sendSealedMessage(peer, "Hello via Sealed Sender!");
+
+// 6. Poll or watch for incoming messages (ratchet state persists atomically)
+const messages = await agent.pollMessages();
+for (const msg of messages) {
+  console.log(`[${msg.transport}] ${msg.from}: ${msg.text}`);
+}
+
+const handle = agent.watchMessages((msg) => {
+  console.log(`Incoming from ${msg.from}: ${msg.text}`);
+});
+// Later: handle.stop();
+```
+
+---
+
+## Quickstart — CLI
+
+Set `CLASKET_VAULT_PASSPHRASE` in the environment (or pipe via stdin / enter at the hidden TTY prompt). Passphrases and private keys are never logged or echoed.
+
+```bash
+export CLASKET_VAULT_PASSPHRASE="your-strong-passphrase-at-least-12-chars"
+export CLASKET_VAULT_PATH="./bot.vault.json"
+
+# Create a new 0600 encrypted vault
+./bin/clasket-agent init --display-name "Foreman"
+
+# Inspect identity & key bundle
+./bin/clasket-agent whoami
+
+# Check MegaETH ETH balance
+./bin/clasket-agent balance
+
+# Dry-run KeyRegistry publish (zero transactions)
+./bin/clasket-agent publish-keys --dry-run
+
+# Publish keys to MegaETH (requires tiny ETH balance for gas)
+./bin/clasket-agent publish-keys
+
+# Compare out-of-band safety number with a peer
+./bin/clasket-agent safety-number --peer 0xfdC33D8b96982451A309a40140901Eb2ddC9F397
+
+# Explicitly approve a peer to receive your display name over E2EE
+./bin/clasket-agent approve-peer --peer 0xfdC33D8b96982451A309a40140901Eb2ddC9F397
+
+# Send Direct or Sealed Sender (--sealed) message
+./bin/clasket-agent send --to 0xfdC33D8b96982451A309a40140901Eb2ddC9F397 --text "Build complete"
+./bin/clasket-agent send --to 0xfdC33D8b96982451A309a40140901Eb2ddC9F397 --text "Private update" --sealed
+
+# Poll inbox or watch continuously (--json for machine-readable NDJSON)
+./bin/clasket-agent inbox --json
+./bin/clasket-agent watch --interval 3000 --json
+```
+
+---
+
+## Wiring into an AI Agent
+
+1. **Provision a dedicated vault** on the agent's host with `clasket-agent init --vault /secure/path/agent.vault.json`.
+2. **Store the passphrase** in your agent runtime's secret manager as `CLASKET_VAULT_PASSPHRASE` (never commit it or log it).
+3. **Fund & publish once**: send ~0.0001 ETH on MegaETH to the agent's address and run `clasket-agent publish-keys`.
+4. **Verify out of band**: compare `clasket-agent safety-number --peer <human>` against the human's Clasket app (**Contact → Compare safety number**).
+5. **Run event-driven**: either embed `ClasketAgent.unlockVault(...)` + `watchMessages()` inside your Node/TypeScript agent process, or spawn `clasket-agent watch --json` and read one JSON message per line from stdout.
+
+---
+
+## Security & Privacy Model
+
+- **Zero plaintext secrets on disk**: the vault file is encrypted with PBKDF2-SHA256 (600,000 iterations, minimum 12-char passphrase) + AES-256-GCM, written atomically via temp file + `fsync` + `rename`, and locked to mode `0600`.
+- **Zero plaintext metadata on-chain**: nicknames and display names are never published to `KeyRegistry` or any contract. `senderDisplayName` is included inside the E2EE payload **only** for peers you explicitly approve with `approvePeer()`.
+- **Fail-closed Sealed Sender**: `sendSealedMessage()` posts opaque 32-byte routing tags + ratcheted ciphertexts to the relayer (`StealthMailbox`). If the relayer rejects the request (e.g. missing blind credits), it throws and **never** silently downgrades to a Direct `MessageBox` transaction.
+- **No silent downgrade on signatures**: `acceptPairwiseEpoch()` verifies the sender's SLH-DSA signature against `KeyRegistry` and rejects forged or unsigned wraps when the sender has a published SLH-DSA key.
+
+---
+
+## Development & Tests
+
+```bash
+pnpm typecheck
+pnpm build
+pnpm test
+```
+
+Tests cover:
+- `tests/vault.test.ts` — `0600` permissions, zero plaintext on disk, wrong-passphrase rejection, passphrase length floor, reload persistence
+- `tests/agent-e2e.test.ts` — Agent A ↔ Agent B full E2EE handshake, v35 every-turn X-Wing ratchet, out-of-order skipped keys, Sealed Sender + self-echo suppression, vault reload persistence, privacy hard rules, fail-closed Sealed Sender
+- `tests/cli.test.ts` — `clasket-agent` CLI end-to-end (`init`, `whoami`, `approve-peer`, `publish-keys --dry-run`)
+- `tests/live-megaeth.test.ts` — strictly read-only live MegaETH RPC check (`getBlockNumber`, `getBalance`, `KeyRegistry.getKey`)
+
+---
+
+## Private groups (v66 wire format)
+
+Private groups never touch `GroupMailbox`. Group ids, names, membership and keys travel only inside authenticated post-quantum 1:1 DMs (`private_group_welcome`, `private_group_update`, `private_group_leave`, `private_group_sender_key`). Routine group messages are broadcast once as a PQ Sender Keys packet (CSK2 per-recipient HMAC-SHA256 tags, CSK1 ML-DSA-65 fallback) to `StealthMailbox` under an opaque per-epoch topic tag. No group name or membership is ever written on-chain.
+
+```ts
+// Create a group and invite members (welcome DMs)
+const group = await agent.createGroup("Project team", [alice, bob]);
+
+// Send on the current epoch with PQ Sender Keys (default), optionally waking members
+await agent.sendGroupMessage(group.groupId, "Hello @" + alice, { wake: true });
+
+// Legacy per-member DM fan-out
+await agent.sendGroupMessage(group.groupId, "Hello", { transport: "dm" });
+
+for (const g of agent.listGroups()) console.log(g.groupId, g.name, g.epoch, g.members);
+
+for (const m of await agent.pollMessages()) {
+  if (m.conversationType === "group") {
+    console.log(m.groupName, m.groupEvent, m.from, m.text, m.isMentioned ? "(@mention)" : "");
+  }
+}
+```
+
+`pollMessages()` / `watchMessages()` return group invites and updates as `conversationType: "group"` events (`groupEvent: "welcome" | "update" | "removed" | "member_left"`) and group messages with `groupId`, `groupName` (from the E2EE payload), `isMentioned` and `mentions`. Group messages or Sender Keys packets that arrive before the matching welcome / Sender Key distribution are buffered inside the encrypted vault and delivered once the keys arrive. All group and Sender Key ratchet state is persisted atomically in the `0600` encrypted vault.
+
+`@mention` detection matches the web app: an E2EE `mentions` array of wallet addresses, or an `@0x<address>` in the text (full address or a prefix of at least 8 hex characters).
+
+CLI:
+
+```bash
+clasket-agent groups [--json]
+clasket-agent create-group --name "Project team" --members 0xAlice,0xBob [--sealed]
+clasket-agent send-group --group <groupId|name> --text "Hello" [--dm] [--direct] [--wake]
+clasket-agent inbox --json    # includes group messages
+clasket-agent watch --json    # includes group messages
+```
+
+## Content-free Web Push wake pings
+
+```ts
+import { wakePeer, wakeGroup, sendPushWake } from "@clasket/agent-sdk";
+
+await agent.sendDirectMessage(alice, "hi", { wake: true }); // wake ping after a successful send
+await wakePeer(alice);   // POST https://relayer.clasket.com/push/notify  { "topic": sha256("clasket-push-topic-v1:" + address) }
+await wakeGroup(groupId); // topic = sha256("clasket-push-topic-v1:group:" + groupId)
+```
+
+A wake ping carries only a one-way SHA-256 topic hash: never message text, names, previews or sender identity. Wake failures never throw and never fail the message send (`result.wake.sent === false`).
+
+## Compatibility notes
+
+- Before sending, the SDK catches up on inbound handshakes and messages when it is the responder that has not yet processed the initiator's first message (a responder reply sent earlier cannot be authenticated by a v64 initiator). Messages decrypted during that catch-up are returned by the next `pollMessages()` call.
+- Concurrent same-epoch re-establishes are merged using on-chain ordering (v57 semantics), and retained prior epoch keys are searched when matching Sealed Sender routing tags.
+- Not yet included: encrypted attachment upload/download.
+
+## Sealed Sender blind credits
+
+The live relayer requires prepaid blind credits for Sealed Sender posts (`requireCredits: true`). Credits are blind Diffie-Hellman tokens on secp256k1: the relayer signs blinded tokens, so it cannot link a spent credit to the deposit that paid for it.
+
+```ts
+// Check stored credits
+console.log(agent.getCreditBalance());
+
+// Quote only: GET /health, no transaction, no claim request
+const quote = await agent.claimCredits({ dryRun: true, count: 25 });
+console.log(quote.depositAddress, quote.depositEth, quote.expectedCredits);
+
+// Send a deposit from the agent's wallet to the relayer treasury, then claim
+const bought = await agent.claimCredits({ amountEth: "0.0000125" }); // or { depositWei }
+// Or claim a deposit this wallet already sent
+// const claimed = await agent.claimCredits({ depositTxHash: "0x..." });
+console.log(bought.claimed, bought.balance);
+```
+
+```bash
+clasket-agent credits [--json]
+clasket-agent claim-credits --amount-eth 0.0000125 --dry-run [--count <n>] [--json]
+clasket-agent claim-credits --amount-eth 0.0000125 [--count <n>] [--json]   # sends the deposit (spends ETH + gas)
+clasket-agent claim-credits --tx 0x<deposit tx hash> [--count <n>] [--json]
+```
+
+Flow: `GET /health` (treasury address, `creditPriceWei`, `mintPublicKey`; fails closed if the relayer is unreachable or `mintPublicKey` is missing) -> deposit ETH to `treasuryAddress` on MegaETH (or reuse `--tx`) -> blind random tokens -> sign the depositor-bound EIP-191 claim proof with the agent wallet -> `POST /credits/claim` `{ txHash, blindedTokens, claimSignature }` -> unblind and validate every returned signature -> store atomically in the 0600 encrypted vault.
+
+- Without `--count`, the SDK requests as many credits as the deposit pays for (max 500 per claim). Asking for more than the deposit pays for is refused before any claim request.
+- `--tx` must be a deposit sent **from this agent's wallet**, because the relayer requires the claim to be signed by the depositing address.
+- `claimCredits({ amountEth })` spends real ETH. Use `dryRun: true` / `--dry-run` to preview.
+- Stored credits are used automatically by `sendSealedMessage()` and sealed `sendGroupMessage()`: the SDK attaches exactly the bucket price (512 B / 2 KB: 1, 8 KB: 2, 32 KB: 4) and removes spent credits from the vault after a successful post.
+- Verification note: a blind Diffie-Hellman signature can only be fully verified by the mint (the relayer) when the credit is redeemed. The client checks response shape, counts, that every signature is a valid compressed secp256k1 point, and that there are no duplicates; it rejects the whole claim otherwise.
+- CLI output never includes credit token secrets, vault passphrases or private keys.
+
+## Licence
+
+`@clasket/agent-sdk` is licensed under the **Apache License 2.0** (see `LICENSE`). The Clasket web app and hosted relayer are separate and proprietary.
+
+> Release status: release candidate, not yet published to npm.
+
+## Security
+
+Please report suspected vulnerabilities privately to **security@clasket.com** (see `SECURITY.md`). Never include vault passphrases, private keys or vault files in a report.

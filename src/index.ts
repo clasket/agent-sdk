@@ -1,0 +1,87 @@
+export { ClasketAgent, type ClasketAgentOptions } from "./agent.js";
+export { MegaEthTransport, MockClasketTransport } from "./transport.js";
+export {
+  DEFAULT_MEGAETH_CONFIG,
+  DEFAULT_RELAYER_URL,
+  MEGAETH_CHAIN_ID,
+  MEGAETH_KEY_REGISTRY,
+  MEGAETH_MESSAGE_BOX,
+  MEGAETH_RPC_URL,
+  MEGAETH_STEALTH_MAILBOX,
+  resolveNetworkConfig,
+} from "./config.js";
+export {
+  KEY_REGISTRY_ABI,
+  MESSAGE_BOX_ABI,
+  STEALTH_MAILBOX_ABI,
+} from "./abis.js";
+export {
+  createEncryptedVaultFile,
+  generateAgentIdentity,
+  saveEncryptedVaultFile,
+  unlockEncryptedVaultFile,
+  writeVaultFileAtomic,
+} from "./vault.js";
+export type {
+  AgentKeyBundle,
+  AgentVaultLocalState,
+  ClasketNetworkConfig,
+  ClasketTransport,
+  DecryptedAgentVault,
+  EncodedCall,
+  OnChainDirectMessageEvent,
+  OnChainEstablishEvent,
+  OnChainSealedPacketEvent,
+  PeerRegistryKeys,
+  PollOptions,
+  PublishKeysOptions,
+  PublishKeysResult,
+  ReceivedMessage,
+  RegistryKeyEntry,
+  SendMessageOptions,
+  SendResult,
+  SerializedAgentSession,
+  WatchHandle,
+  WatchOptions,
+} from "./types.js";
+export {
+  sendPushWake,
+  wakePeer,
+  wakeGroup,
+  addressPushTopic,
+  groupPushTopic,
+  ADDRESS_PUSH_TOPIC_PREFIX,
+  GROUP_PUSH_TOPIC_PREFIX,
+  type PushWakeOptions,
+} from "./push.js";
+export {
+  groupMessageMentionsAddress,
+  mentionsArrayHasAddress,
+  textMentionsAddress,
+  extractAddressMentions,
+  normalizeMentions,
+} from "./mentions.js";
+export {
+  parsePrivateGroupPayload,
+  extractPrivateGroupPayloadFromDmPlaintext,
+  allocatePrivateGroupId,
+  type PrivateGroupPayload,
+} from "./groups.js";
+export type {
+  CreateGroupOptions,
+  CreateGroupResult,
+  GroupRecipientResult,
+  GroupSummary,
+  PushWakeResult,
+  SendGroupMessageOptions,
+  SendGroupMessageResult,
+  SerializedAgentGroup,
+} from "./types.js";
+export {
+  fetchRelayerCreditInfo,
+  CreditClaimError,
+  MAX_CREDITS_PER_CLAIM,
+  type ClaimCreditsOptions,
+  type ClaimCreditsResult,
+  type RelayerCreditInfo,
+} from "./credits.js";
