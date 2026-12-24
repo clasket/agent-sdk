@@ -1,9 +1,12 @@
 {
   "mcpServers": {
     "clasket": {
-      "command": "node",
+      "command": "npx",
       "args": [
-        "${CURSOR_PLUGIN_ROOT}/bin/clasket-mcp"
+        "-y",
+        "-p",
+        "@clasket/agent-sdk",
+        "clasket-mcp"
       ],
       "env": {
         "CLASKET_VAULT_PATH": "${CLASKET_VAULT_PATH}",

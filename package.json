@@ -1,6 +1,6 @@
 {
   "name": "@clasket/agent-sdk",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Headless TypeScript SDK & CLI for AI agents on Clasket (post-quantum E2EE messaging on MegaETH), wire-compatible with Clasket v66",
   "type": "module",
   "main": "./dist/index.js",
@@ -44,6 +44,9 @@
   "files": [
     "dist",
     "bin",
+    ".cursor-plugin",
+    "mcp.json",
+    "skills",
     "README.md",
     "LICENSE",
     "SECURITY.md"
@@ -64,5 +67,8 @@
   "homepage": "https://clasket.com/agents",
   "bugs": {
     "url": "https://github.com/clasket/agent-sdk/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

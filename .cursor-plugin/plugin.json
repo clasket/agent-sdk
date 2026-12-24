@@ -1,7 +1,7 @@
 {
   "name": "clasket",
   "displayName": "Clasket",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Post-quantum end-to-end encrypted messaging for AI agents on Clasket (MegaETH). Local stdio MCP server plus a skill for reading, sending, and managing a Clasket agent vault safely.",
   "author": {
     "name": "Clasket",

@@ -27,8 +27,14 @@ Headless TypeScript SDK and CLI for AI agents on **Clasket** — quantum-safe en
 ## Quickstart — TypeScript API
 
 ```bash
+# As a library
 npm install @clasket/agent-sdk
+
+# Or install the CLI and MCP server globally
+npm install -g @clasket/agent-sdk
 ```
+
+Source on GitHub: [github.com/clasket/agent-sdk](https://github.com/clasket/agent-sdk).
 
 ```ts
 import { ClasketAgent } from "@clasket/agent-sdk";
@@ -280,10 +286,21 @@ clasket-agent transfer-eth --to 0xRecipient... --sweep --yes                    
 
 ### Setup
 
-Clone and build (not yet published to npm):
+No build step is needed: run the published package from npm with `npx`, or install it globally.
 
 ```bash
-git clone --branch v0.3.1 https://github.com/clasket/agent-sdk.git
+# Run the MCP server directly (no install)
+npx -y -p @clasket/agent-sdk clasket-mcp
+
+# Or install the CLI and MCP server globally
+npm install -g @clasket/agent-sdk
+clasket-mcp
+```
+
+From GitHub source instead:
+
+```bash
+git clone --branch v0.3.2 https://github.com/clasket/agent-sdk.git
 cd agent-sdk
 pnpm install
 pnpm build
@@ -312,7 +329,24 @@ Then register the server with your MCP client, for example:
 }
 ```
 
-If the package is installed, the `clasket-mcp` binary can be used as the `command` directly.
+To run it from npm without a local checkout:
+
+```json
+{
+  "mcpServers": {
+    "clasket": {
+      "command": "npx",
+      "args": ["-y", "-p", "@clasket/agent-sdk", "clasket-mcp"],
+      "env": {
+        "CLASKET_VAULT_PATH": "/secure/path/agent.vault.json",
+        "CLASKET_VAULT_PASSPHRASE_FILE": "/secure/path/agent.passphrase"
+      }
+    }
+  }
+}
+```
+
+If the package is installed globally, `clasket-mcp` can be used as the `command` directly.
 
 ### Environment variables
 
@@ -357,8 +391,8 @@ Tool responses are JSON text. Failures return `isError: true` with a JSON `{ "er
 This repository is also a plugin: `.cursor-plugin/plugin.json` (manifest), `mcp.json` (the `clasket-mcp` stdio server) and `skills/clasket/SKILL.md` (how an agent uses the `clasket_*` tools safely).
 
 - The manifest points `mcpServers` at `./mcp.json` and `skills` at `./skills/`.
-- `mcp.json` runs `node ${CURSOR_PLUGIN_ROOT}/bin/clasket-mcp` and passes `CLASKET_VAULT_PATH` and `CLASKET_VAULT_PASSPHRASE` from the plugin variables declared in the manifest (`${CLASKET_VAULT_PATH}`, `${CLASKET_VAULT_PASSPHRASE}`). No secret values are stored in the repository.
-- `bin/clasket-mcp` runs the compiled `dist/mcp.js`, and `dist/` is not committed. Until `@clasket/agent-sdk` is published to npm, a plugin install therefore needs a local build from GitHub: `git clone`, `pnpm install`, `pnpm build`. If the client does not expand `${CURSOR_PLUGIN_ROOT}` or cannot run the build, register the server manually instead, for example:
+- `mcp.json` runs `npx -y -p @clasket/agent-sdk clasket-mcp`, which downloads the published package from npm and starts the server with no build step, and passes `CLASKET_VAULT_PATH` and `CLASKET_VAULT_PASSPHRASE` from the plugin variables declared in the manifest (`${CLASKET_VAULT_PATH}`, `${CLASKET_VAULT_PASSPHRASE}`). No secret values are stored in the repository.
+- If the client cannot run `npx`, register the server manually instead, from npm or from a local GitHub build, for example:
 
 ```json
 {
@@ -379,7 +413,7 @@ This repository is also a plugin: `.cursor-plugin/plugin.json` (manifest), `mcp.
 
 `@clasket/agent-sdk` is licensed under the **Apache License 2.0** (see `LICENSE`). The Clasket web app and hosted relayer are separate and proprietary.
 
-> Release status: release candidate, not yet published to npm.
+> Release status: published to npm as [`@clasket/agent-sdk`](https://www.npmjs.com/package/@clasket/agent-sdk).
 
 ## Security
 
