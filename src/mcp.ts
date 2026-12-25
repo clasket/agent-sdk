@@ -301,6 +301,8 @@ export function createClasketMcpServer(opts: ClasketMcpOptions = {}): McpServer 
           xwing: { algorithmId: bundle.xwing.algorithmId, keyId: bundle.xwing.keyId },
           slhDsa: { algorithmId: bundle.slhDsa.algorithmId, keyId: bundle.slhDsa.keyId },
           minAlgorithms: bundle.minAlgorithms,
+          maximumPq: agent.isMaximumPqEnabled(),
+          ...(agent.getMaxPqKey() ? { kem1024KeyId: agent.getMaxPqKey()!.keyId } : {}),
           registry,
           approvedPeerCount: agent.listApprovedPeers().length,
           groupCount: agent.listGroups().length,
@@ -544,6 +546,12 @@ export function createClasketMcpServer(opts: ClasketMcpOptions = {}): McpServer 
         "message it. Spends a small amount of gas unless dryRun is true. Keys already published unchanged are skipped.",
       inputSchema: {
         dryRun: z.boolean().optional().describe("If true, only encode the calls and broadcast nothing (default false)"),
+        maximumPq: z
+          .boolean()
+          .optional()
+          .describe(
+            "Opt in to Maximum PQ (ML-KEM-1024 + X25519): generates the AlgorithmId 4 key if missing and publishes it alongside the default X-Wing 768 and SLH-DSA keys. Omit to keep the vault setting.",
+          ),
       },
       annotations: {
         title: "Clasket: publish keys",
@@ -553,9 +561,18 @@ export function createClasketMcpServer(opts: ClasketMcpOptions = {}): McpServer 
         openWorldHint: true,
       },
     },
-    async ({ dryRun }) =>
+    async ({ dryRun, maximumPq }) =>
       run(async (agent) => {
-        const res = await agent.publishKeys({ dryRun: dryRun ?? false });
+        const res = await agent.publishKeys({
+          dryRun: dryRun ?? false,
+          ...(maximumPq === true && !(dryRun ?? false) ? { maximumPq: true } : {}),
+        });
+        if (maximumPq === true && (dryRun ?? false) && !agent.isMaximumPqEnabled()) {
+          return {
+            ...res,
+            note: "dryRun does not change the vault: Maximum PQ is still off, so no AlgorithmId 4 key was encoded. Call again with dryRun false and maximumPq true to enable it.",
+          };
+        }
         return { ...res };
       }),
   );

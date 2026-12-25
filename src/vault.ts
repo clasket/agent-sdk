@@ -48,6 +48,7 @@ function normalizeLocalState(raw?: Record<string, unknown>): AgentVaultLocalStat
     senderKeys:
       r.senderKeys && typeof r.senderKeys === "object" ? r.senderKeys : {},
     pendingGroup: Array.isArray(r.pendingGroup) ? r.pendingGroup.slice(-200) : [],
+    maximumPq: r.maximumPq === true,
   };
 }
 

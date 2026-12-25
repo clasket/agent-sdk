@@ -1,8 +1,9 @@
 import { x25519 } from "@noble/curves/ed25519.js";
+import { AlgorithmId } from "../../brand/index.js";
 import { hkdfSha256 } from "../hkdf/domain.js";
 import { utf8Encode, wipe, concatBytes } from "../bytes.js";
 import { LABEL_DH_RK, LABEL_PQ_RK, LABEL_ROOT } from "./labels.js";
-import { xwingKem } from "../kem/xwing.js";
+import { getKem } from "../kem/registry.js";
 
 /** Ephemeral X25519 keypair for the DH ratchet. */
 export type DhKeyPair = {
@@ -65,20 +66,26 @@ export type PqKeyPair = {
   secretKey: Uint8Array;
 };
 
-export function generatePqKeyPair(): PqKeyPair {
-  return xwingKem.keygen();
+export function generatePqKeyPair(
+  algorithmId: number = AlgorithmId.XWING_MLKEM768_X25519,
+): PqKeyPair {
+  return getKem(algorithmId).keygen();
 }
 
-export function pqEncapsulate(theirPub: Uint8Array): {
+export function pqEncapsulate(
+  theirPub: Uint8Array,
+  algorithmId: number = AlgorithmId.XWING_MLKEM768_X25519,
+): {
   ciphertext: Uint8Array;
   sharedSecret: Uint8Array;
 } {
-  return xwingKem.encapsulate(theirPub);
+  return getKem(algorithmId).encapsulate(theirPub);
 }
 
 export function pqDecapsulate(
   ciphertext: Uint8Array,
   secretKey: Uint8Array,
+  algorithmId: number = AlgorithmId.XWING_MLKEM768_X25519,
 ): Uint8Array {
-  return xwingKem.decapsulate(ciphertext, secretKey);
+  return getKem(algorithmId).decapsulate(ciphertext, secretKey);
 }

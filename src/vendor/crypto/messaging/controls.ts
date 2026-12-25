@@ -212,6 +212,21 @@ export function encodeMessageBody(body: MessageBody): string {
   return JSON.stringify(body);
 }
 
+const COMPACT_PASSTHROUGH_FIELDS = [
+  "replyToId",
+  "forwarded",
+  "ttlSeconds",
+  "expiresAt",
+  "mentions",
+  "senderDisplayName",
+  "senderAvatar",
+  "senderAvatarRef",
+  "msgId",
+  "sender",
+  "topicId",
+  "threadRootId",
+] as const;
+
 export function parseMessageBody(raw: string): MessageBody {
   let parsed: unknown;
   try {
@@ -236,18 +251,34 @@ export function parseMessageBody(raw: string): MessageBody {
         m?: string;
       };
       if (legacy.a && legacy.p && legacy.h && legacy.k) {
-        return {
+        const attachment: AttachmentMeta = {
+          pointer: legacy.p,
+          ciphertextHash: legacy.h.replace(/^0x/i, ""),
+          blobKey: legacy.k.replace(/^0x/i, ""),
+          name: legacy.a,
+          mime: legacy.m ?? guessMimeFromName(legacy.a),
+        };
+        // v0.71: compact private-group attachment bodies may carry voice-note
+        // metadata at the top level (same names as AttachmentMeta).
+        const lo = o as Record<string, unknown>;
+        if (lo.isVoiceNote === true) attachment.isVoiceNote = true;
+        if (typeof lo.durationMs === "number") attachment.durationMs = lo.durationMs;
+        if (Array.isArray(lo.peaks)) {
+          attachment.peaks = lo.peaks.filter((n): n is number => typeof n === "number");
+        }
+        const body: Record<string, unknown> = {
           v: 1,
           kind: "text",
           text: legacy.t,
-          attachment: {
-            pointer: legacy.p,
-            ciphertextHash: legacy.h.replace(/^0x/i, ""),
-            blobKey: legacy.k.replace(/^0x/i, ""),
-            name: legacy.a,
-            mime: legacy.m ?? guessMimeFromName(legacy.a),
-          },
+          attachment,
         };
+        // v0.71: preserve optional MessageBody fields carried alongside the
+        // compact legacy attachment keys (display name, avatar ref, reply,
+        // topic/thread, ttl, mentions, forwarded, msgId, sender).
+        for (const k of COMPACT_PASSTHROUGH_FIELDS) {
+          if (lo[k] !== undefined) body[k] = lo[k];
+        }
+        return body as MessageBody;
       }
       return { v: 1, kind: "text", text: legacy.t };
     }

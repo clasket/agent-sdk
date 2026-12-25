@@ -1,6 +1,10 @@
 /** Pluggable post-quantum signature adapter (FIPS 205 SLH-DSA, etc.). */
 
-export type SigContextKind = "envelope" | "pairwise-epoch" | "group-epoch";
+export type SigContextKind =
+  | "envelope"
+  | "pairwise-epoch"
+  | "group-epoch"
+  | "group-epoch-batch";
 
 export type SigVerifyStatus = "verified" | "unsigned";
 

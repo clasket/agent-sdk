@@ -58,6 +58,8 @@ export interface SerializedAgentSession {
   ratchetRole?: "initiator" | "responder";
   /** v57 chain position of the establish that produced the active epoch key. */
   activeOrder?: number;
+  /** v0.4.0: negotiated PQ KEM algorithmId (absent = X-Wing 768). */
+  pqAlgorithmId?: number;
   outboundRoutingCounter: number;
   inboundRoutingCounter: number;
 }
@@ -80,6 +82,11 @@ export interface AgentVaultLocalState {
   senderKeys?: Record<string, SerializedAgentSenderKeyBucket>;
   /** Group messages / sender-key packets that arrived before the keys needed to read them. */
   pendingGroup?: SerializedPendingGroupItem[];
+  /**
+   * v0.4.0: opt-in Maximum PQ (ML-KEM-1024 + X25519, AlgorithmId 4). Absent on vaults
+   * written by 0.3.x, which load with Maximum PQ off.
+   */
+  maximumPq?: boolean;
 }
 
 export interface DecryptedAgentVault {
@@ -98,6 +105,12 @@ export interface EncodedCall {
 export interface PublishKeysOptions {
   /** If true, returns encoded calldata without broadcasting any transaction. */
   dryRun?: boolean;
+  /**
+   * v0.4.0: enable opt-in Maximum PQ before publishing (generates and stores the
+   * ML-KEM-1024 + X25519 key if missing, then publishes AlgorithmId 4 alongside
+   * the default AlgorithmId 1 and SLH-DSA keys). Omit to keep the vault setting.
+   */
+  maximumPq?: boolean;
   /** Skip keys that are already published with the exact same public key on-chain (default true). */
   skipExisting?: boolean;
 }

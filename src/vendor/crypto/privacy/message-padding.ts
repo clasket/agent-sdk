@@ -23,11 +23,19 @@
  * unpadMessagePlaintext, which reads the length prefix without checking bucket
  * membership). Intermediate buckets eliminate large calldata overshoots:
  * - 512 B: short Sender Key group broadcasts (~350 B) no longer jump to 1 KiB
+ *
+ * v0.71 tighter buckets (still 100% backward-compatible: unpad reads the length
+ * prefix and never checks bucket membership, so every v34–v0.70 padded message
+ * still decodes, and v0.70 peers decode v0.71 buckets):
+ * - 768 B: private-group photos / DM photos with avatar refs (~520–760 B) no
+ *   longer jump from 512 straight to 1 KiB
+ * - 1280 / 1536 / 1792 B and 2560 / 3072 B: cap overshoot at 256–512 B
  * - 3584 B: base64 Sender Key distributions (~3.2 KiB) no longer jump to 4 KiB
  * - 6144 / 8192 / 12288 B: >4 KiB payloads no longer jump straight to 16 KiB
  */
 export const MESSAGE_PAD_BUCKETS = [
-  256, 512, 1024, 2048, 3584, 4096, 6144, 8192, 12_288, 16_384,
+  256, 512, 768, 1024, 1280, 1536, 1792, 2048, 2560, 3072, 3584, 4096, 6144,
+  8192, 12_288, 16_384,
 ] as const;
 
 const MARKER = new Uint8Array([0x0a, 0x0d, 0x09, 0x0a]);

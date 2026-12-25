@@ -37,9 +37,13 @@ export const GROUP_EPOCH_ROTATE_EVERY_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * v35: perform an ephemeral X-Wing step on every Nth direction turn.
- * 1 = every direction turn (default on MegaETH 4326 and other L2s).
+ * v0.71: MegaETH/L2 default is every 16th direction turn (was every turn).
+ * The classical X25519 DH ratchet still runs on every direction turn, the
+ * initial PQ handshake (first advertisement + first encapsulation) always
+ * runs, and the periodic PQ re-key (50 messages / 24 h) is unchanged.
+ * Incoming PQ headers from peers are accepted on any message.
  */
-export const PQ_TURN_CADENCE_DEFAULT = 1;
+export const PQ_TURN_CADENCE_DEFAULT = 16;
 /** Cadence used for Ethereum L1 (chainId 1) if it is ever enabled. */
 export const PQ_TURN_CADENCE_ETH_MAINNET = 50;
 

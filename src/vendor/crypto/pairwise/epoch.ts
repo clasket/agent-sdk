@@ -1,5 +1,5 @@
 import { sha256 } from "@noble/hashes/sha2.js";
-import { brand } from "../../brand/index.js";
+import { brand, AlgorithmId } from "../../brand/index.js";
 import { aesGcmEncrypt, aesGcmDecrypt } from "../aead.js";
 import {
   padMessagePlaintext,
@@ -59,6 +59,14 @@ export interface PairwisePeerKeys {
   secretKeys?: Map<string, Uint8Array>;
 }
 
+/** Infer the negotiated PQ KEM algorithmId from an establish wrap envelope's slots. */
+export function inferEnvelopePqAlgorithmId(envelope: MessageEnvelope): number {
+  if (envelope.slots.some((s) => s.algorithmId === AlgorithmId.XWING_MLKEM1024_X25519)) {
+    return AlgorithmId.XWING_MLKEM1024_X25519;
+  }
+  return envelope.slots[0]?.algorithmId ?? AlgorithmId.XWING_MLKEM768_X25519;
+}
+
 export interface PairwiseEpochEstablish {
   conversationId: PairwiseConversationId;
   epoch: number;
@@ -67,6 +75,8 @@ export interface PairwiseEpochEstablish {
   epochKey: Uint8Array;
   /** Present when the establish was SLH-DSA-signed */
   sigStatus?: SigVerifyStatus;
+  /** v0.73: negotiated PQ KEM algorithmId used in wrapEnvelope */
+  pqAlgorithmId?: number;
 }
 
 export interface PairwiseEpochMessage {
@@ -105,6 +115,8 @@ export type PriorEpochKey = {
    * from the prior list.
    */
   parked?: boolean;
+  /** v0.73: negotiated PQ KEM algorithmId for this retained epoch */
+  pqAlgorithmId?: number;
 };
 
 export interface PairwiseSession {
@@ -129,6 +141,8 @@ export interface PairwiseSession {
    * originated or restored from an older backup).
    */
   activeOrder?: number;
+  /** v0.73: negotiated PQ KEM algorithmId for this session (default X-Wing 768) */
+  pqAlgorithmId?: number;
 }
 
 /** Max distinct prior keys retained per pairwise session. */
@@ -292,7 +306,7 @@ export function establishPairwiseEpoch(params: {
     sigStatus = "verified";
   }
 
-  return { conversationId, epoch, wrapEnvelope, epochKey, sigStatus };
+  return { conversationId, epoch, wrapEnvelope, epochKey, sigStatus, pqAlgorithmId: inferEnvelopePqAlgorithmId(wrapEnvelope) };
 }
 
 /** One active device key under a user (KeyRegistry keyId). */
@@ -412,6 +426,7 @@ export function acceptDeviceEpochWrap(params: {
   conversationId: PairwiseConversationId;
   epochKey: Uint8Array;
   sigStatus: SigVerifyStatus;
+  pqAlgorithmId: number;
 } {
   if (!params.local.secretKeys) {
     throw new Error("local secret keys required");
@@ -443,7 +458,7 @@ export function acceptDeviceEpochWrap(params: {
       recipientOrGroupId: `pairwise:${conversationId}:e${params.epoch}:d${params.wrap.keyId}`,
     },
   });
-  return { conversationId, epochKey, sigStatus };
+  return { conversationId, epochKey, sigStatus, pqAlgorithmId: inferEnvelopePqAlgorithmId(params.wrap.envelope) };
 }
 
 export function acceptPairwiseEpoch(params: {
@@ -458,6 +473,7 @@ export function acceptPairwiseEpoch(params: {
   conversationId: PairwiseConversationId;
   epochKey: Uint8Array;
   sigStatus: SigVerifyStatus;
+  pqAlgorithmId: number;
 } {
   if (!params.local.secretKeys) {
     throw new Error("local secret keys required");
@@ -488,7 +504,7 @@ export function acceptPairwiseEpoch(params: {
       recipientOrGroupId: `pairwise:${conversationId}:e${params.epoch}`,
     },
   });
-  return { conversationId, epochKey, sigStatus };
+  return { conversationId, epochKey, sigStatus, pqAlgorithmId: inferEnvelopePqAlgorithmId(params.wrapEnvelope) };
 }
 
 /**
@@ -661,11 +677,11 @@ function tryRetainedRatchetKeys(params: {
       // Freshly established key: the establishing peer is the initiator, so
       // we are normally the responder. Also try initiator for safety.
       attempts.push({
-        state: createPairwiseRatchet(prior.epochKey, "responder"),
+        state: createPairwiseRatchet(prior.epochKey, "responder", undefined, prior.pqAlgorithmId),
         role: "responder",
       });
       attempts.push({
-        state: createPairwiseRatchet(prior.epochKey, "initiator"),
+        state: createPairwiseRatchet(prior.epochKey, "initiator", undefined, prior.pqAlgorithmId),
         role: "initiator",
       });
     }
@@ -727,7 +743,7 @@ export function ensurePairwiseRatchet(
   return {
     ...session,
     ratchetRole,
-    ratchet: createPairwiseRatchet(session.epochKey, ratchetRole),
+    ratchet: createPairwiseRatchet(session.epochKey, ratchetRole, undefined, session.pqAlgorithmId),
   };
 }
 
@@ -751,6 +767,7 @@ function pushDistinctPrior(
   if (entry.superseded) copy.superseded = true;
   if (entry.parked) copy.parked = true;
   if (typeof entry.order === "number") copy.order = entry.order;
+  if (typeof entry.pqAlgorithmId === "number") copy.pqAlgorithmId = entry.pqAlgorithmId;
   return [...list, copy];
 }
 
@@ -773,6 +790,7 @@ function copyPrior(p: PriorEpochKey): PriorEpochKey {
   if (p.superseded) copy.superseded = true;
   if (p.parked) copy.parked = true;
   if (typeof p.order === "number") copy.order = p.order;
+  if (typeof p.pqAlgorithmId === "number") copy.pqAlgorithmId = p.pqAlgorithmId;
   return copy;
 }
 
@@ -784,7 +802,7 @@ function copyPrior(p: PriorEpochKey): PriorEpochKey {
 function promoteSameEpochKey(
   session: PairwiseSession,
   priors: PriorEpochKey[],
-  next: { epoch: number; epochKey: Uint8Array; ratchetRole?: "initiator" | "responder" },
+  next: { epoch: number; epochKey: Uint8Array; ratchetRole?: "initiator" | "responder"; pqAlgorithmId?: number },
   order: number | undefined,
   retainPrior: number,
 ): PairwiseSession {
@@ -818,6 +836,7 @@ function promoteSameEpochKey(
     epoch: next.epoch,
     epochKey: new Uint8Array(next.epochKey),
     priorEpochs: nextPriors,
+    ...(typeof next.pqAlgorithmId === "number" ? { pqAlgorithmId: next.pqAlgorithmId } : {}),
   };
   if (typeof order === "number") base.activeOrder = order;
   if (session.ratchet) wipePairwiseRatchet(session.ratchet);
@@ -832,7 +851,7 @@ function promoteSameEpochKey(
   return {
     ...base,
     ratchetRole: role,
-    ratchet: createPairwiseRatchet(base.epochKey, role),
+    ratchet: createPairwiseRatchet(base.epochKey, role, undefined, base.pqAlgorithmId),
   };
 }
 
@@ -882,7 +901,7 @@ function withFreshRatchet(
   return {
     ...base,
     ratchetRole: role,
-    ratchet: createPairwiseRatchet(base.epochKey, role),
+    ratchet: createPairwiseRatchet(base.epochKey, role, undefined, base.pqAlgorithmId),
   };
 }
 
@@ -913,6 +932,7 @@ export function mergePairwiseEpoch(
      * promotion of genuinely newer setups (see below).
      */
     order?: number;
+    pqAlgorithmId?: number;
   },
   retainPrior = MAX_PRIOR_EPOCH_KEYS,
 ): MergePairwiseEpochResult {
@@ -928,6 +948,7 @@ export function mergePairwiseEpoch(
         epoch: next.epoch,
         epochKey: next.epochKey,
         priorEpochs: [],
+        ...(typeof next.pqAlgorithmId === "number" ? { pqAlgorithmId: next.pqAlgorithmId } : {}),
       },
       role,
       null,
@@ -950,6 +971,7 @@ export function mergePairwiseEpoch(
       priorEpochs: session.priorEpochs,
       ratchet: session.ratchet,
       ratchetRole: session.ratchetRole,
+      ...(typeof session.pqAlgorithmId === "number" ? { pqAlgorithmId: session.pqAlgorithmId } : {}),
     };
     const ao =
       typeof session.activeOrder === "number"
@@ -979,6 +1001,7 @@ export function mergePairwiseEpoch(
         epoch: next.epoch,
         epochKey: next.epochKey,
         priorEpochs: nextPriors,
+        ...(typeof next.pqAlgorithmId === "number" ? { pqAlgorithmId: next.pqAlgorithmId } : {}),
       },
       role,
       session,
@@ -1021,6 +1044,7 @@ export function mergePairwiseEpoch(
   // Older or same-epoch different key: keep working active, retain as prior.
   const incoming: PriorEpochKey = { epoch: next.epoch, epochKey: next.epochKey };
   if (order !== undefined) incoming.order = order;
+  if (typeof next.pqAlgorithmId === "number") incoming.pqAlgorithmId = next.pqAlgorithmId;
   if (
     order === undefined &&
     next.epoch === session.epoch &&
@@ -1040,6 +1064,7 @@ export function mergePairwiseEpoch(
       priorEpochs: nextPriors,
       ratchet: session.ratchet,
       ratchetRole: session.ratchetRole,
+      ...(typeof session.pqAlgorithmId === "number" ? { pqAlgorithmId: session.pqAlgorithmId } : {}),
   };
   if (typeof session.activeOrder === "number") {
     kept.activeOrder = session.activeOrder;
@@ -1064,6 +1089,7 @@ export function activatePairwiseEpoch(
     epoch: number;
     epochKey: Uint8Array;
     ratchetRole?: "initiator" | "responder";
+    pqAlgorithmId?: number;
   },
   retainPrior = MAX_PRIOR_EPOCH_KEYS,
 ): PairwiseSession {
@@ -1075,6 +1101,7 @@ export function activatePairwiseEpoch(
         epoch: next.epoch,
         epochKey: next.epochKey,
         priorEpochs: [],
+        ...(typeof next.pqAlgorithmId === "number" ? { pqAlgorithmId: next.pqAlgorithmId } : {}),
       },
       role,
       null,
@@ -1104,6 +1131,7 @@ export function activatePairwiseEpoch(
       epoch: next.epoch,
       epochKey: next.epochKey,
       priorEpochs: priors,
+      ...(typeof next.pqAlgorithmId === "number" ? { pqAlgorithmId: next.pqAlgorithmId } : {}),
     },
     role,
     session,

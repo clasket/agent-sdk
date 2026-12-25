@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { createInterface } from "node:readline";
 import { formatEther, getAddress, parseEther, type Address } from "viem";
 import { ClasketAgent } from "./agent.js";
@@ -14,7 +15,7 @@ Commands:
   init            Create a new passphrase-encrypted vault (0600)
   whoami          Print address, key bundle summary, and approved peers
   balance         Print ETH balance on MegaETH (or --rpc)
-  publish-keys    Publish X-Wing + SLH-DSA keys to KeyRegistry (supports --dry-run)
+  publish-keys    Publish X-Wing + SLH-DSA keys to KeyRegistry (supports --dry-run, --max-pq)
   send            Send an E2EE Direct or Sealed Sender (--sealed) message
   inbox           Poll and print new decrypted messages
   watch           Continuously watch for incoming messages
@@ -32,6 +33,9 @@ Common Options:
   --rpc <url>          Override RPC URL (default: https://mainnet.megaeth.com/rpc)
   --relayer <url>      Override Sealed Sender relayer URL (default: https://relayer.clasket.com)
   --json               Output machine-readable JSON
+  --version            Print the SDK version
+  --max-pq             Opt in to Maximum PQ (ML-KEM-1024 + X25519) on init or publish-keys
+                       (or set CLASKET_MAX_PQ=1). Off by default; existing vaults stay unchanged.
   --wake               Also send a content-free Web Push wake ping after sending
 
 ETH transfers:
@@ -148,6 +152,26 @@ function getStringFlag(
   return typeof v === "string" ? v : undefined;
 }
 
+function readCliVersion(): string {
+  try {
+    const req = createRequire(import.meta.url);
+    const pkg = req("../package.json") as { version?: string };
+    return pkg.version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+/** Opt-in Maximum PQ requested via --max-pq or CLASKET_MAX_PQ=1/true. Undefined = not requested. */
+function maxPqRequested(flags: Record<string, string | boolean>): boolean | undefined {
+  const f = flags["max-pq"];
+  if (f === true || f === "1" || f === "true") return true;
+  if (f === "0" || f === "false") return false;
+  const env = (process.env.CLASKET_MAX_PQ ?? "").trim().toLowerCase();
+  if (env === "1" || env === "true" || env === "yes") return true;
+  return undefined;
+}
+
 function buildNetworkOverrides(
   flags: Record<string, string | boolean>,
 ): Partial<ClasketNetworkConfig> {
@@ -182,6 +206,10 @@ function jsonMessage(m: ReceivedMessage): Record<string, unknown> {
 
 export async function runCli(argv: string[]): Promise<number> {
   const { command, flags, positional } = parseCliArgs(argv);
+  if (flags["version"] && !command) {
+    process.stdout.write(readCliVersion() + "\n");
+    return 0;
+  }
   if (!command || flags["help"]) {
     process.stdout.write(usage());
     return 0;
@@ -202,6 +230,7 @@ export async function runCli(argv: string[]): Promise<number> {
       network,
       displayName,
       overwrite,
+      maximumPq: maxPqRequested(flags) === true,
     });
     const bundle = agent.getKeyBundle();
     if (asJson) {
@@ -213,6 +242,8 @@ export async function runCli(argv: string[]): Promise<number> {
             publicFingerprint: bundle.publicFingerprint,
             xwingKeyId: bundle.xwing.keyId,
             slhDsaKeyId: bundle.slhDsa.keyId,
+            maximumPq: agent.isMaximumPqEnabled(),
+            ...(agent.getMaxPqKey() ? { kem1024KeyId: agent.getMaxPqKey()!.keyId } : {}),
           },
           null,
           2,
@@ -240,6 +271,8 @@ export async function runCli(argv: string[]): Promise<number> {
         displayName: agent.getDisplayName() ?? null,
         approvedPeers: agent.listApprovedPeers(),
         minAlgorithms: bundle.minAlgorithms,
+        maximumPq: agent.isMaximumPqEnabled(),
+        ...(agent.getMaxPqKey() ? { kem1024KeyId: agent.getMaxPqKey()!.keyId } : {}),
         xwing: {
           algorithmId: bundle.xwing.algorithmId,
           keyId: bundle.xwing.keyId,
@@ -260,7 +293,10 @@ export async function runCli(argv: string[]): Promise<number> {
             `Display name:   ${out.displayName ?? "(unset)"}\n` +
             `Approved peers: ${out.approvedPeers.length}\n` +
             `X-Wing key:     id=${out.xwing.keyId} (${out.xwing.publicKeyBytes} bytes)\n` +
-            `SLH-DSA key:    id=${out.slhDsa.keyId} (${out.slhDsa.publicKeyBytes} bytes)\n`,
+            `SLH-DSA key:    id=${out.slhDsa.keyId} (${out.slhDsa.publicKeyBytes} bytes)\n` +
+            `Maximum PQ:     ${out.maximumPq ? "on" : "off"} (ML-KEM-1024 + X25519, opt-in)` +
+            (agent.getMaxPqKey() ? `, key id=${agent.getMaxPqKey()!.keyId}` : "") +
+            "\n",
         );
       }
       return 0;
@@ -281,7 +317,10 @@ export async function runCli(argv: string[]): Promise<number> {
 
     case "publish-keys": {
       const dryRun = Boolean(flags["dry-run"]);
-      const res = await agent.publishKeys({ dryRun });
+      const res = await agent.publishKeys({
+        dryRun,
+        ...(maxPqRequested(flags) === true ? { maximumPq: true } : {}),
+      });
       if (asJson) {
         process.stdout.write(JSON.stringify(res, null, 2) + "\n");
       } else if (dryRun) {

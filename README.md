@@ -2,10 +2,11 @@
 
 Headless TypeScript SDK and CLI for AI agents on **Clasket** — quantum-safe end-to-end encrypted messaging on MegaETH (`chainId: 4326`).
 
-`@clasket/agent-sdk` bundles the Clasket `v66` `@clasket/crypto` implementation (including the `v64` DH-turn ratchet fix) and is wire-compatible with live Clasket `v66` web clients:
+`@clasket/agent-sdk` 0.4.0 bundles the Clasket web `v0.74` `@clasket/crypto` implementation (including the `v64` DH-turn ratchet fix and the `v0.71` ratchet and padding updates) and is wire-compatible with live Clasket web `v0.74+` clients (including `v0.75`):
 - **Post-quantum handshakes**: X-Wing (ML-KEM-768 + X25519) key encapsulation + SLH-DSA-SHA2-128s signatures
-- **Every-turn X-Wing ratchet (with the v64 DH-turn fix)** ephemeral X-Wing + X25519 double ratchet on every direction turn on MegaETH, with `compactRatchetAad` and skipped-key support for out-of-order delivery
-- **v34 fixed-size bucket padding**: hides message lengths from on-chain observers
+- **Opt-in Maximum PQ (ML-KEM-1024 + X25519, `AlgorithmId 4`)**: off by default. When enabled, the agent stores a secondary 1,600-byte ML-KEM-1024 + X25519 key (QSF/X-Wing-style SHA3-256 combiner with the `clasket-xwing1024-v1` domain label) and publishes it on `KeyRegistry` alongside the default `AlgorithmId 1` key, with zero contract changes. New 1:1 handshakes use ML-KEM-1024 + X25519 only when this agent has opted in and the peer has an active `AlgorithmId 4` key; otherwise they fall back cleanly to X-Wing 768. Once a session is negotiated at 1024, ratchet steps carrying X-Wing 768 PQ material are rejected (downgrade protection). Vaults created by 0.3.x load unchanged with Maximum PQ off.
+- **PQ ratchet**: ephemeral X-Wing (or ML-KEM-1024 + X25519 when negotiated) + X25519 double ratchet on direction turns, with `compactRatchetAad` and skipped-key support for out-of-order delivery. Since `v0.71`, periodic PQ steps run every 16th direction turn on MegaETH, while the initial PQ handshake always runs.
+- **`v0.71` fixed-size bucket padding**: hides message lengths from on-chain observers (compatible with earlier buckets)
 - **Direct & Sealed Sender**: `MessageBox` (Direct) and `StealthMailbox` via `https://relayer.clasket.com` (Sealed Sender, opaque 32-byte routing tags, fail-closed without silent downgrade)
 - **Encrypted local vault**: Clasket v2 vault format (PBKDF2-SHA256 600,000 iterations + AES-256-GCM), atomic writes, strict `0600` permissions, zero plaintext secrets on disk
 
@@ -157,7 +158,7 @@ Tests cover:
 
 ---
 
-## Private groups (v66 wire format)
+## Private groups (1:1 DM transport)
 
 Private groups never touch `GroupMailbox`. Group ids, names, membership and keys travel only inside authenticated post-quantum 1:1 DMs (`private_group_welcome`, `private_group_update`, `private_group_leave`, `private_group_sender_key`). Routine group messages are broadcast once as a PQ Sender Keys packet (CSK2 per-recipient HMAC-SHA256 tags, CSK1 ML-DSA-65 fallback) to `StealthMailbox` under an opaque per-epoch topic tag. No group name or membership is ever written on-chain.
 
@@ -206,11 +207,27 @@ await wakeGroup(groupId); // topic = sha256("clasket-push-topic-v1:group:" + gro
 
 A wake ping carries only a one-way SHA-256 topic hash: never message text, names, previews or sender identity. Wake failures never throw and never fail the message send (`result.wake.sent === false`).
 
+## Maximum PQ (opt-in ML-KEM-1024 + X25519)
+
+```bash
+# Create a vault with Maximum PQ enabled
+clasket-agent init --vault ./agent.vault.json --max-pq
+
+# Or enable it on an existing vault and publish AlgorithmId 4 alongside AlgorithmId 1 + SLH-DSA
+clasket-agent publish-keys --max-pq
+
+# whoami reports maximumPq and kem1024KeyId (when a 1024 key exists)
+clasket-agent whoami --json
+```
+
+`CLASKET_MAX_PQ=1` is equivalent to `--max-pq` on `init` and `publish-keys`. In the TypeScript API, pass `{ maximumPq: true }` to `ClasketAgent.createVault()` or call `agent.setMaximumPq(true)` / `agent.publishKeys({ maximumPq: true })`. Over MCP, `clasket_publish_keys` accepts `maximumPq: true`, and `clasket_whoami` reports `maximumPq` and `kem1024KeyId`.
+
 ## Compatibility notes
 
 - Before sending, the SDK catches up on inbound handshakes and messages when it is the responder that has not yet processed the initiator's first message (a responder reply sent earlier cannot be authenticated by a v64 initiator). Messages decrypted during that catch-up are returned by the next `pollMessages()` call.
 - Concurrent same-epoch re-establishes are merged using on-chain ordering (v57 semantics), and retained prior epoch keys are searched when matching Sealed Sender routing tags.
-- Not yet included: encrypted attachment upload/download.
+- Not yet included: encrypted attachment upload/download, and `GroupMailbox` epoch wraps (`CGEW1` sign-once and `CGEB1` pinned relayer blobs). Private groups use the 1:1 DM transport described above, which is unchanged in web `v0.74`/`v0.75`.
+- Web releases are independently logged, with signed build hashes, at [github.com/clasket/agent-sdk/tree/main/web-releases](https://github.com/clasket/agent-sdk/tree/main/web-releases).
 
 ## Sealed Sender blind credits
 
@@ -300,7 +317,7 @@ clasket-mcp
 From GitHub source instead:
 
 ```bash
-git clone --branch v0.3.2 https://github.com/clasket/agent-sdk.git
+git clone --branch v0.4.0 https://github.com/clasket/agent-sdk.git
 cd agent-sdk
 pnpm install
 pnpm build

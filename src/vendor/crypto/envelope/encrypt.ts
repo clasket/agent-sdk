@@ -1,7 +1,7 @@
 import { brand } from "../../brand/index.js";
 import { aesGcmEncrypt, aesGcmDecrypt } from "../aead.js";
 import { deriveContentKey, buildDomainInfo, type HkdfBinding } from "../hkdf/domain.js";
-import { getKem } from "../kem/registry.js";
+import { getKem, kemAlgorithmSatisfies } from "../kem/registry.js";
 import { wipe } from "../bytes.js";
 import type {
   DecryptEnvelopeParams,
@@ -17,8 +17,10 @@ function assertMinAlgorithmsPresent(
   slots: EncapsulatedSlot[],
   minAlgorithms: number[],
 ): void {
-  const present = new Set(slots.map((s) => s.algorithmId));
-  const missing = minAlgorithms.filter((id) => !present.has(id));
+  const present = [...new Set(slots.map((s) => s.algorithmId))];
+  const missing = minAlgorithms.filter(
+    (req) => !present.some((p) => kemAlgorithmSatisfies(p, req)),
+  );
   if (missing.length > 0) {
     throw new Error(
       `downgrade rejected: envelope missing required algorithmId(s): ${missing.join(",")}`,

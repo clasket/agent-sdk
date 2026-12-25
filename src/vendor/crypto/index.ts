@@ -7,6 +7,10 @@ export {
   listKems,
   xwingKem,
   mlkem1024Kem,
+  xwing1024Kem,
+  XWING1024_DOMAIN_LABEL,
+  isKemAlgorithmId,
+  kemAlgorithmSatisfies,
 } from "./kem/registry.js";
 
 export type {
@@ -76,6 +80,48 @@ export {
   type EpochWrap,
   type GroupMessage,
 } from "./group/epoch.js";
+
+export {
+  EPOCH_BATCH_WRAP_MAGIC,
+  computeEpochBatchLeafHash,
+  computeEpochBatchNodeHash,
+  computeEpochBatchManifestDigest,
+  buildEpochBatchMerkleTree,
+  verifyEpochBatchProof,
+  verifyEpochBatchManifest,
+  wrapEpochKeyBatchForMembers,
+  unwrapEpochKeyBatch,
+  isEpochBatchWrap,
+  encodeEpochBatchWrap,
+  decodeEpochBatchWrap,
+  epochBatchWrapToHex,
+  epochBatchWrapFromHex,
+  type EpochBatchProofStep,
+  type EpochBatchManifest,
+  type EpochBatchMemberWrap,
+  type EpochBatchWrap,
+} from "./group/batch-epoch.js";
+export {
+  EPOCH_BLOB_POINTER_MAGIC,
+  EPOCH_BLOB_BUNDLE_MAGIC,
+  deriveGroupWrapReplaceToken,
+  computeGroupWrapReplaceTokenHash,
+  deriveGroupWrapGroupTag,
+  isEpochBlobPointer,
+  encodeEpochBlobPointer,
+  decodeEpochBlobPointer,
+  epochBlobPointerToHex,
+  epochBlobPointerFromHex,
+  encodeEpochBlobBundle,
+  decodeEpochBlobBundle,
+  wrapEpochKeyBlobForMembers,
+  unwrapEpochKeyBlob,
+  type EpochBlobPointer,
+  type EpochBlobBundleEntry,
+  type EpochBlobBundle,
+  type WrappedEpochBlobResult,
+} from "./group/blob-epoch.js";
+
 
 export {
   MAX_SKIPPED_KEYS,
@@ -150,6 +196,7 @@ export {
 
 export {
   pairwiseConversationId,
+  inferEnvelopePqAlgorithmId,
   establishPairwiseEpoch,
   acceptPairwiseEpoch,
   establishPairwiseEpochForDevices,

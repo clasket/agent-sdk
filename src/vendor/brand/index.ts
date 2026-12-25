@@ -110,6 +110,8 @@ export const AlgorithmId = {
   MLKEM_1024: 2,
   /** NIST FIPS 205 SLH-DSA-SHA2-128s (SPHINCS+) — hash-based PQ signatures */
   SLH_DSA_SHA2_128S: 3,
+  /** Opt-in NIST Level 5 hybrid KEM: ML-KEM-1024 + X25519 (QSF/X-Wing combiner) */
+  XWING_MLKEM1024_X25519: 4,
 } as const;
 
 export type AlgorithmIdValue = (typeof AlgorithmId)[keyof typeof AlgorithmId];
@@ -118,6 +120,7 @@ export const ALGORITHM_LABELS: Record<number, string> = {
   [AlgorithmId.XWING_MLKEM768_X25519]: "X-Wing (ML-KEM-768 + X25519)",
   [AlgorithmId.MLKEM_1024]: "ML-KEM-1024",
   [AlgorithmId.SLH_DSA_SHA2_128S]: "SLH-DSA-SHA2-128s (Hash-based PQ Sig)",
+  [AlgorithmId.XWING_MLKEM1024_X25519]: "ML-KEM-1024 + X25519 (NIST Level 5)",
 };
 
 /** CSS custom-property map for injecting brand theme into the document */

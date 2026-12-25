@@ -24,6 +24,7 @@ import {
   serializePairwiseRatchet,
   toHex,
   utf8Decode,
+  xwing1024Kem,
   utf8Encode,
   type KeyVaultIdentity,
   type MessageBody,
@@ -87,6 +88,13 @@ export interface ClasketAgentOptions {
   displayName?: string;
   /** Allow overwriting an existing vault path on createVault. */
   overwrite?: boolean;
+  /**
+   * v0.4.0: opt-in Maximum PQ (ML-KEM-1024 + X25519, AlgorithmId 4). Default false.
+   * On createVault, generates and stores a secondary AlgorithmId 4 key.
+   * On unlockVault, `true` enables it (generating the key if missing) and persists;
+   * `false` turns the preference off; omitted keeps the stored vault setting.
+   */
+  maximumPq?: boolean;
 }
 
 interface LiveSession {
@@ -120,6 +128,11 @@ function serializeSession(live: LiveSession): SerializedAgentSession {
       : undefined,
     ratchetRole: live.session.ratchetRole,
     activeOrder: live.session.activeOrder,
+    ...(typeof live.session.pqAlgorithmId === "number"
+      ? { pqAlgorithmId: live.session.pqAlgorithmId }
+      : typeof live.session.ratchet?.pqAlgorithmId === "number"
+        ? { pqAlgorithmId: live.session.ratchet.pqAlgorithmId }
+        : {}),
     outboundRoutingCounter: live.outboundRoutingCounter,
     inboundRoutingCounter: live.inboundRoutingCounter,
   };
@@ -137,6 +150,11 @@ function deserializeSession(raw: SerializedAgentSession): LiveSession {
     ratchet: raw.ratchet ? deserializePairwiseRatchet(raw.ratchet) : undefined,
     ratchetRole: raw.ratchetRole,
     ...(typeof raw.activeOrder === "number" ? { activeOrder: raw.activeOrder } : {}),
+    ...(typeof raw.pqAlgorithmId === "number"
+      ? { pqAlgorithmId: raw.pqAlgorithmId }
+      : typeof raw.ratchet?.pqAlgorithmId === "number"
+        ? { pqAlgorithmId: raw.ratchet.pqAlgorithmId }
+        : {}),
   };
   return {
     peerAddress: getAddress(raw.peerAddress),
@@ -240,7 +258,7 @@ export class ClasketAgent {
       overwrite: opts?.overwrite,
       displayName: opts?.displayName,
     });
-    return new ClasketAgent({
+    const agent = new ClasketAgent({
       vaultPath,
       passphrase,
       vaultIterations: created.iterations,
@@ -250,6 +268,10 @@ export class ClasketAgent {
       publicFingerprint: created.publicFingerprint,
       local: created.local,
     });
+    if (opts?.maximumPq === true) {
+      await agent.setMaximumPq(true);
+    }
+    return agent;
   }
 
   /** Unlock an existing encrypted Clasket vault file on disk. */
@@ -261,7 +283,7 @@ export class ClasketAgent {
     const config = resolveNetworkConfig(opts?.network);
     const transport = opts?.transport ?? new MegaEthTransport(config);
     const unlocked = await unlockEncryptedVaultFile(vaultPath, passphrase);
-    return new ClasketAgent({
+    const agent = new ClasketAgent({
       vaultPath,
       passphrase,
       vaultIterations: unlocked.iterations,
@@ -271,6 +293,13 @@ export class ClasketAgent {
       publicFingerprint: unlocked.publicFingerprint,
       local: unlocked.local,
     });
+    if (typeof opts?.maximumPq === "boolean") {
+      await agent.setMaximumPq(opts.maximumPq);
+    } else if (agent.isMaximumPqEnabled() && !agent.getMaxPqKey()) {
+      // Preference on but key missing (e.g. partially written vault): restore it.
+      await agent.setMaximumPq(true);
+    }
+    return agent;
   }
 
   getAddress(): Address {
@@ -544,6 +573,52 @@ export class ClasketAgent {
     };
   }
 
+  /** v0.4.0: true when opt-in Maximum PQ (ML-KEM-1024 + X25519) is enabled for this vault. */
+  isMaximumPqEnabled(): boolean {
+    return this.local.maximumPq === true;
+  }
+
+  /** v0.4.0: this vault's ML-KEM-1024 + X25519 key, if one has been generated. */
+  getMaxPqKey(): { algorithmId: number; keyId: number; publicKeyHex: string } | null {
+    const k = this.identity.keys.find(
+      (x) => x.algorithmId === AlgorithmId.XWING_MLKEM1024_X25519,
+    );
+    return k
+      ? { algorithmId: k.algorithmId, keyId: k.keyId, publicKeyHex: k.publicKeyHex }
+      : null;
+  }
+
+  /**
+   * v0.4.0: turn opt-in Maximum PQ on or off and persist it in the encrypted vault.
+   * Enabling generates a secondary ML-KEM-1024 + X25519 key (same keyId as the
+   * primary X-Wing key) if missing; the primary X-Wing and SLH-DSA keys are never
+   * changed. Disabling keeps the stored 1024 key so existing 1024 sessions and
+   * wraps addressed to it still decrypt. Nothing is published on-chain here.
+   */
+  async setMaximumPq(enabled: boolean): Promise<void> {
+    let changed = false;
+    if (enabled && !this.getMaxPqKey()) {
+      const primary = this.identity.keys.find(
+        (k) => k.algorithmId === AlgorithmId.XWING_MLKEM768_X25519,
+      );
+      const kp = xwing1024Kem.keygen();
+      this.identity.keys.push({
+        algorithmId: AlgorithmId.XWING_MLKEM1024_X25519,
+        keyId: primary?.keyId ?? 1,
+        publicKeyHex: toHex(kp.publicKey),
+        secretKeyHex: toHex(kp.secretKey),
+      });
+      changed = true;
+    }
+    if ((this.local.maximumPq === true) !== enabled) {
+      this.local.maximumPq = enabled;
+      changed = true;
+    } else if (this.local.maximumPq === undefined) {
+      this.local.maximumPq = enabled;
+    }
+    if (changed) await this.persistVault();
+  }
+
   /**
    * Compute the out-of-band Safety Number with a peer, identical to Clasket web.
    * Uses sorted X-Wing public keys via @clasket/crypto `safetyVerificationCode`.
@@ -623,7 +698,12 @@ export class ClasketAgent {
   async publishKeys(opts?: PublishKeysOptions): Promise<PublishKeysResult> {
     const dryRun = opts?.dryRun ?? false;
     const skipExisting = opts?.skipExisting ?? true;
+    if (opts?.maximumPq === true && !dryRun) {
+      await this.setMaximumPq(true);
+    }
     const bundle = this.getKeyBundle();
+    const wantMaxPq =
+      opts?.maximumPq === true || (opts?.maximumPq !== false && this.isMaximumPqEnabled());
 
     let existing: PeerRegistryKeys | null = null;
     if (skipExisting) {
@@ -641,6 +721,17 @@ export class ClasketAgent {
       { label: "X-Wing KEM", ...bundle.xwing },
       { label: "SLH-DSA-SHA2-128s", ...bundle.slhDsa },
     ];
+    if (wantMaxPq) {
+      const maxPq = this.getMaxPqKey();
+      if (maxPq) {
+        keysToPublish.splice(1, 0, {
+          label: "ML-KEM-1024 + X25519 KEM",
+          algorithmId: maxPq.algorithmId,
+          keyId: maxPq.keyId,
+          publicKeyHex: maxPq.publicKeyHex,
+        });
+      }
+    }
 
     for (const k of keysToPublish) {
       const already = existing?.keys.find(
@@ -770,6 +861,7 @@ export class ClasketAgent {
         epoch: est.epoch,
         epochKey: est.epochKey,
         ratchetRole: "initiator",
+        pqAlgorithmId: est.pqAlgorithmId,
       });
 
       const wrapHex = normalizeHex(envelopeToHex(est.wrapEnvelope));
@@ -911,6 +1003,7 @@ export class ClasketAgent {
         epoch: est.epoch,
         epochKey: est.epochKey,
         ratchetRole: "initiator",
+        pqAlgorithmId: est.pqAlgorithmId,
       });
       establishTxHash = await this.transport.establishPairwiseEpoch({
         privateKeyHex: this.ethPrivateKeyHex,
@@ -1388,17 +1481,49 @@ export class ClasketAgent {
     };
   }
 
+  /**
+   * v0.4.0: choose one KEM key per peer device keyId.
+   * ML-KEM-1024 + X25519 is used only when this vault has Maximum PQ enabled, holds
+   * its own AlgorithmId 4 key, and that device has an active AlgorithmId 4 key;
+   * otherwise the device falls back to X-Wing 768. Mirrors Clasket web v0.73+.
+   */
+  private selectNegotiatedKemKeys<T extends { algorithmId: number; keyId: number }>(
+    keys: readonly T[],
+  ): T[] {
+    const preferMaxPq = this.isMaximumPqEnabled() && this.getMaxPqKey() !== null;
+    const byDevice = new Map<number, T[]>();
+    for (const k of keys) {
+      const arr = byDevice.get(k.keyId);
+      if (arr) arr.push(k);
+      else byDevice.set(k.keyId, [k]);
+    }
+    const out: T[] = [];
+    for (const deviceKeys of byDevice.values()) {
+      const k1024 = deviceKeys.find(
+        (k) => k.algorithmId === AlgorithmId.XWING_MLKEM1024_X25519,
+      );
+      const k768 = deviceKeys.find(
+        (k) => k.algorithmId === AlgorithmId.XWING_MLKEM768_X25519,
+      );
+      const chosen = preferMaxPq
+        ? (k1024 ?? k768 ?? deviceKeys[0])
+        : (k768 ?? deviceKeys.find((k) => k.algorithmId !== AlgorithmId.XWING_MLKEM1024_X25519));
+      if (chosen) out.push(chosen);
+    }
+    return out;
+  }
+
   private toPairwisePeerKeys(
     peerAddress: Address,
     reg: PeerRegistryKeys,
   ): PairwisePeerKeys {
-    const kemKeys = reg.keys
-      .filter((k) => k.algorithmId !== AlgorithmId.SLH_DSA_SHA2_128S)
-      .map((k) => ({
-        algorithmId: k.algorithmId,
-        keyId: k.keyId,
-        publicKey: fromHex(k.publicKeyHex),
-      }));
+    const kemKeys = this.selectNegotiatedKemKeys(
+      reg.keys.filter((k) => k.algorithmId !== AlgorithmId.SLH_DSA_SHA2_128S),
+    ).map((k) => ({
+      algorithmId: k.algorithmId,
+      keyId: k.keyId,
+      publicKey: fromHex(k.publicKeyHex),
+    }));
     return {
       address: peerAddress,
       keys: kemKeys,
@@ -1488,6 +1613,7 @@ export class ClasketAgent {
         epochKey: accepted.epochKey,
         ratchetRole: "responder",
         order,
+        pqAlgorithmId: accepted.pqAlgorithmId,
       });
 
       // Our own outbound routing counter belongs to the epoch key we send with. When a

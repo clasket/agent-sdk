@@ -171,6 +171,7 @@ export class MegaEthTransport implements ClasketTransport {
     const keys: RegistryKeyEntry[] = [];
     const algs = [
       AlgorithmId.XWING_MLKEM768_X25519,
+      AlgorithmId.XWING_MLKEM1024_X25519,
       AlgorithmId.SLH_DSA_SHA2_128S,
     ] as const;
 

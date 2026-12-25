@@ -1,4 +1,6 @@
+import { AlgorithmId } from "../../brand/index.js";
 import { aesGcmEncrypt, aesGcmDecrypt } from "../aead.js";
+import { getKem, xwingKem } from "../kem/registry.js";
 import { compactRatchetAad } from "../compact-aad.js";
 import {
   wipe,
@@ -113,6 +115,8 @@ export type PairwiseRatchetState = {
    * could not follow a second consecutive turn. Absent on pre-v64 sessions.
    */
   dhTurnPending?: boolean;
+  /** v0.73: negotiated PQ KEM algorithmId for ephemeral ratchet steps (default X-Wing 768). */
+  pqAlgorithmId?: number;
 };
 
 export type SerializedPairwiseRatchet = {
@@ -139,12 +143,15 @@ export type SerializedPairwiseRatchet = {
   turnsSincePq?: number;
   /** v64 — absent on sessions persisted by v63 and earlier. */
   dhTurnPending?: boolean;
+  /** v0.73 — absent on sessions persisted by v0.72 and earlier (defaults to X-Wing 768). */
+  pqAlgorithmId?: number;
 };
 
 export function createPairwiseRatchet(
   epochKey: Uint8Array,
   role: "initiator" | "responder",
   now = Date.now(),
+  pqAlgorithmId?: number,
 ): PairwiseRatchetState {
   const rootKey = deriveRootFromEpochKey(epochKey);
   const initChain = hkdfSha256(rootKey, utf8Encode(LABEL_INIT_SEND), 32);
@@ -169,6 +176,7 @@ export function createPairwiseRatchet(
     pqTheirPubUsed: false,
     turnsSincePq: 0,
     dhTurnPending: false,
+    ...(pqAlgorithmId !== undefined ? { pqAlgorithmId } : {}),
   };
   if (role === "initiator") {
     state.sendChainKey = initChain;
@@ -222,6 +230,9 @@ export function serializePairwiseRatchet(
     ...(typeof state.dhTurnPending === "boolean"
       ? { dhTurnPending: state.dhTurnPending }
       : {}),
+    ...(typeof state.pqAlgorithmId === "number"
+      ? { pqAlgorithmId: state.pqAlgorithmId }
+      : {}),
   };
 }
 
@@ -270,6 +281,9 @@ export function deserializePairwiseRatchet(
     // v64: pre-v64 rows leave this undefined (legacy fallback in needsDhTurn).
     ...(typeof row.dhTurnPending === "boolean"
       ? { dhTurnPending: row.dhTurnPending }
+      : {}),
+    ...(typeof row.pqAlgorithmId === "number"
+      ? { pqAlgorithmId: row.pqAlgorithmId }
       : {}),
   };
 }
@@ -373,11 +387,31 @@ function derivePqFreshChain(rootKey: Uint8Array): Uint8Array {
   return hkdfSha256(rootKey, utf8Encode(`${LABEL_INIT_SEND}|pq-chain`), 32);
 }
 
+function activePqAlgorithmId(state: PairwiseRatchetState): number {
+  return state.pqAlgorithmId ?? AlgorithmId.XWING_MLKEM768_X25519;
+}
+
 function applyPqIncoming(state: PairwiseRatchetState, header: {
   pqPub?: Uint8Array;
   pqCt?: Uint8Array;
 }): void {
+  const algId = activePqAlgorithmId(state);
+  const kem = getKem(algId);
+
   if (header.pqPub) {
+    if (header.pqPub.length !== kem.publicKeyBytes) {
+      if (
+        algId === AlgorithmId.XWING_MLKEM1024_X25519 &&
+        header.pqPub.length === xwingKem.publicKeyBytes
+      ) {
+        throw new Error(
+          `PQ downgrade rejected: established session requires ML-KEM-1024 + X25519 (${kem.publicKeyBytes} B public key), got X-Wing 768 (${header.pqPub.length} B)`,
+        );
+      }
+      throw new Error(
+        `invalid PQ public key length: expected ${kem.publicKeyBytes} B for algorithmId ${algId}, got ${header.pqPub.length} B`,
+      );
+    }
     // v35: a new peer PQ advertisement becomes encapsulatable again. The same
     // advertisement re-sent (v35 reuses an unanswered key) keeps its used flag.
     if (!state.pqTheirPub || !equalBytes(state.pqTheirPub, header.pqPub)) {
@@ -386,7 +420,20 @@ function applyPqIncoming(state: PairwiseRatchetState, header: {
     state.pqTheirPub = new Uint8Array(header.pqPub);
   }
   if (header.pqCt && state.pqOurPriv) {
-    const ss = pqDecapsulate(header.pqCt, state.pqOurPriv);
+    if (header.pqCt.length !== kem.ciphertextBytes) {
+      if (
+        algId === AlgorithmId.XWING_MLKEM1024_X25519 &&
+        header.pqCt.length === xwingKem.ciphertextBytes
+      ) {
+        throw new Error(
+          `PQ downgrade rejected: established session requires ML-KEM-1024 + X25519 (${kem.ciphertextBytes} B ciphertext), got X-Wing 768 (${header.pqCt.length} B)`,
+        );
+      }
+      throw new Error(
+        `invalid PQ ciphertext length: expected ${kem.ciphertextBytes} B for algorithmId ${algId}, got ${header.pqCt.length} B`,
+      );
+    }
+    const ss = pqDecapsulate(header.pqCt, state.pqOurPriv, algId);
     const oldRoot = state.rootKey;
     state.rootKey = kdfRootPq(oldRoot, ss);
     wipe(ss);
@@ -417,7 +464,27 @@ function preparePqOutgoing(
   const turnDue =
     isDirectionTurn && (state.turnsSincePq ?? 0) >= Math.max(1, cadence);
   const periodicDue = shouldPqRekey(state, now);
-  if (!turnDue && !periodicDue) return {};
+  // v0.71: session-init PQ handshake is never throttled. A side that has not
+  // advertised a PQ key yet (pqOurPub == null) always does so on its first
+  // direction turn, and answers the peer's initial advertisement with a PQ
+  // ciphertext, regardless of cadence.
+  const initDue =
+    isDirectionTurn &&
+    !state.pqOurPub &&
+    (!state.pqTheirPub || !state.pqTheirPubUsed);
+  // v0.71: after we decapsulated a peer's PQ ciphertext our PQ private key is
+  // wiped. Advertise a fresh PQ public key on our next direction turn so a
+  // peer that re-keys on its own schedule (v34-style periodic re-key, or a
+  // v0.70 peer on every turn) can encapsulate to a key we still hold.
+  const readvertiseDue = isDirectionTurn && !state.pqOurPriv && !!state.pqOurPub;
+  if (!turnDue && !periodicDue && !initDue && !readvertiseDue) return {};
+  const algId = activePqAlgorithmId(state);
+  if (!turnDue && !periodicDue && !initDue && readvertiseDue) {
+    const kp = generatePqKeyPair(algId);
+    state.pqOurPriv = kp.secretKey;
+    state.pqOurPub = kp.publicKey;
+    return { pqPub: state.pqOurPub };
+  }
 
   const canEncapsulate = !!state.pqTheirPub && !state.pqTheirPubUsed;
 
@@ -436,14 +503,14 @@ function preparePqOutgoing(
     // ours again.
   } else {
     if (state.pqOurPriv) wipe(state.pqOurPriv);
-    const kp = generatePqKeyPair();
+    const kp = generatePqKeyPair(algId);
     state.pqOurPriv = kp.secretKey;
     state.pqOurPub = kp.publicKey;
   }
 
   let pqCt: Uint8Array | undefined;
   if (canEncapsulate && state.pqTheirPub) {
-    const enc = pqEncapsulate(state.pqTheirPub);
+    const enc = pqEncapsulate(state.pqTheirPub, algId);
     pqCt = enc.ciphertext;
     const oldRoot = state.rootKey;
     state.rootKey = kdfRootPq(oldRoot, enc.sharedSecret);
