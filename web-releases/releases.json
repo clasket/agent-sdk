@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.77",
+  "latest": "v0.78",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.78",
+      "buildSha": "v0.78-20261225",
+      "deployedAtUtc": "2026-12-25T15:45:18Z",
+      "workerVersion": 90,
+      "bundleSha256": "9f9a015dc5763a983081e597632f005b9e8932198e5db6fb3d81e3896768536b",
+      "buildManifestSha256": "8004455cad91fe3ff11dc406ea058342ac3b4e55c7e0574a21b2122d94a7fa74",
+      "headersSha256": "6339441c2d518b2c5b695f5d84b9e25c1f8a8f7c355ee9c5b789cc710af47803",
+      "cspSha256": "2c8c3ebcda1817677532d263b2f0304b9a156265e15ba6b549b4799f1049d8ae",
+      "swJsSha256": "d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76",
+      "indexHtmlSha256": "0b0a6ead2e64f406a375004508176301c833dcaa900154d6281a2d7460d0369e",
+      "appHtmlSha256": "9101d4690774a102a147f263c911ab598b7f096a470a473ce012815885cae087",
+      "agentsHtmlSha256": "834d66b6d1ae4ca87362a7f9c1e3ad0546d8b473c6dccde204d2af16909313e0",
+      "summary": "Admin Resync group keys, admin sender-key request replies, and admin Sender Key re-delivery after a pairwise reset also send the current group metadata (name, members, admins, epoch) as a same-epoch private_group_update; same-epoch catch-up applies only from a verified admin with a strictly newer metadata timestamp, silently updates the title and roster, and restores a group missing locally."
+    },
     {
       "version": "v0.77",
       "buildSha": "v0.77-20261225",

@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.78 | v0.78-20261225 | 2026-12-25T15:45:18Z | 90 | `9f9a015dc5763a983081e597632f005b9e8932198e5db6fb3d81e3896768536b` | `8004455cad91fe3ff11dc406ea058342ac3b4e55c7e0574a21b2122d94a7fa74` | `6339441c2d518b2c5b695f5d84b9e25c1f8a8f7c355ee9c5b789cc710af47803` |
 | v0.77 | v0.77-20261225 | 2026-12-25T15:16:22Z | 89 | `8d8ad867cdb4747c02f36e5c4600312c9f205b077742a3c2d244c45de85dd2aa` | `5f8c3c1c34001ed38a37a9ae5a0b8014539aaff5c25d8f4cdf4e67cbad1cd42a` | `db2be08f3c565d8889d063042df8ee2f3b225f8d05f00014fb4c4517d5c81777` |
 | v0.76 | v0.76-20261225 | 2026-12-25T12:47:58Z | 86 | `e2e9c8b0ad815f21a80384a4d699a7e1f6d55da807ae92f8e4acdc4419bd9eb4` | `189e93b69a0ac58dd6867d05cdea0ca518b0f7bbfe7c1489a68d20818d808abb` | `55c75866f507c1bcda20f9f734c81d40da442eaa3bda86dc53307488d8548742` |
 | v0.75 | v0.75-20261225 | 2026-12-25T12:27:44Z | 85 | `37115f4f3bad90630ef13a25e18d085fdfb2f2e535936dcd32a9857b98899fee` | `4453b2d3533286541bd3b7a396eb00d66c871b4babd6bcdb3ffeb15ea374fc33` | `1357745f94301290a8162594b62683d270c2f185645b8ab3b451046b63aeb75e` |
@@ -37,6 +38,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.78 | `2c8c3ebcda1817677532d263b2f0304b9a156265e15ba6b549b4799f1049d8ae` | `0b0a6ead2e64f406a375004508176301c833dcaa900154d6281a2d7460d0369e` | `9101d4690774a102a147f263c911ab598b7f096a470a473ce012815885cae087` | `834d66b6d1ae4ca87362a7f9c1e3ad0546d8b473c6dccde204d2af16909313e0` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
 | v0.77 | `97a327d96dd79f66e3a568229e0ada330c98a72d60dc5682cd7fe9ab1077417e` | `f29515dc397e93a23923d159eda2854d44841c59e0ef0d91b8fc1cd0472c8e30` | `d700341aaa23aaeba87e715ceb752ddf065d7f33abfe4d82788a83f3cfa28381` | `8dc13f272552b12f354b55d662488278e6823984e3114531945a571ad5209831` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
 | v0.76 | `cbaed87e3c64f1ad8aed15df1e4af0435d22a57aaf921d681a16f204a45163ac` | `fa961ab79d42e4f690a244dc1321ecbb57c39fad546abf215e030bf428b9c75d` | `9ec5aac07c5d3e565bd6230af1001fcea1dfbb880cd704d24b7023a2b1f4084a` | `160883a945fbd269721293cd7bcc6c9c92b7260e2acc424afa94ba268dd96ff4` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
 | v0.75 | `b2fe4b1f0290a5d585b29c531ba20d39c36a1fd8782a903668f6d3146117ab4b` | `da1dedb8a8892ab9c6dcc82cd8794b28bf3a2f3416c7fb86e118a1d772ab51ad` | `358a021ea50bdd445d13fd3552f7e94bcef0135dfac39503d202ab71ba615f12` | `bd2484dd7f412fb85061ba382319a43c24db2a355c1110d845935c5ce3ecccc2` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
@@ -59,6 +61,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.78** — Admin Resync group keys, admin sender-key request replies, and admin Sender Key re-delivery after a pairwise reset also send the current group metadata (name, members, admins, epoch) as a same-epoch private_group_update; same-epoch catch-up applies only from a verified admin with a strictly newer metadata timestamp, silently updates the title and roster, and restores a group missing locally.
 - **v0.77** — Sync fixes: handshakes and group wraps target the newest active peer key; a newer signed lower-epoch handshake from a peer that reset is adopted and group Sender Keys are re-queued; in-app Update available banner checks the release manifest.
 - **v0.76** — Homepage refresh: plain-English humans + AI agents hero, sandbox-first CTAs, human and AI agent product preview, 4-step message flow, everyday benefits, Under the hood architecture, Security & Verification section, comparison framing
 - **v0.75** — Main site and /agents updated to @clasket/agent-sdk v0.4.0 (opt-in Maximum PQ ML-KEM-1024 + X25519); /agents overview now covers 1:1 direct chats and private groups
