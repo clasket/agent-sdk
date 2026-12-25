@@ -1,0 +1,77 @@
+# Clasket web release-hash log
+
+This folder is the independent public record of Clasket web releases served at [https://clasket.com](https://clasket.com). Cloudflare hosts the site, but it is not the only source of truth for which build should be live. Each release records the SHA-256 hashes of the deployed files, and `releases.json` is signed with an Ed25519 key whose public half is published here.
+
+This log lives in `web-releases/` of [github.com/clasket/agent-sdk](https://github.com/clasket/agent-sdk). It does not change the npm package `@clasket/agent-sdk`.
+
+## Signing key
+
+- Public key: [`release-signing-key.pub`](https://github.com/clasket/agent-sdk/blob/main/web-releases/release-signing-key.pub)
+- Algorithm: Ed25519
+- SHA-256 fingerprint of the DER SubjectPublicKeyInfo: `69da7c38457ae7fbee0160538ad1f812402ed98ef087f9d17e816f53b7eac57a`
+
+`releases.json.sig` is the base64 encoding of the raw 64-byte Ed25519 signature over the exact bytes of `releases.json`.
+
+Check the fingerprint yourself:
+
+```bash
+openssl pkey -pubin -in release-signing-key.pub -outform DER | openssl dgst -sha256
+```
+
+## Releases
+
+Newest first. Hashes are SHA-256, lowercase hex.
+
+| Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
+| --- | --- | --- | --- | --- | --- | --- |
+| v0.72 | v0.72-20261225 | 2026-12-25T09:22:04Z | 82 | `66e0be99a7a9ac7451dfa6042cbf1f64bbca0408916fc802cadea22b4d4acbcf` | `3715a1a4c24318f6088c3f352e8abc235c3cd91a79aa02d72efba2a1740314c0` | `1f43e2288746707df69a28e66bfbb3b0aa48d5cebc533c02625a686c71c9c776` |
+| v0.71 | v0.71-20261224 | 2026-12-25T00:12:32Z | 81 | `3f21c06434ce51d2fa42d6edae116ee6a1663ba8fc3813d182c7d3a5e5d191d6` | `f63d36ab68e5fe39a589a9ac51a0df3415b6afb073051597cffd15338a9b0e76` | `8d9f263cf042bbea03769b671aede94211d8afb4e85d509d3e2df524132e5139` |
+| v0.70 | v0.70-20261224 | 2026-12-24T22:29Z | 77 | `20133dfd68fca3cc154b1c3473c3259ca122798244c17d05b01c9ddb9777c003` | `ab808b30a55addc8feb7d5921841e5953932dc0e9f14763c82643e7803cb67b5` | `ddad4d3303fc4eb6358d1842f382c989990cad6b9bd603c7261d6e028072c3ea` |
+
+v0.70 deploy notes record 22:29 GMT and do not record the seconds.
+
+| Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
+| --- | --- | --- | --- | --- | --- |
+| v0.72 | `7b0901bda716dc348dd6fc96cd2ca01af6e145bb1abaf901553c7ad7db16cb87` | `824e2d89b2863d7405066eecdb810defa5a43f4c7bab530c1ffd1965ef544410` | `78b3943a859c4a040dad84459696747a0badc17c3d37a4a1c871bd990b1887a5` | `17a580896ed65fca971cdf7ec443cbf8677ae244407781a861e251d007d337c2` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
+| v0.71 | `d0772733d9fb9f0bcc6413d57832afe3b954a8aae7ff01e38e03f4eee2ad8605` | `eda6a1fb0b4124e60ea676e327ed842e23831eda4f9e280f44bbe7d195a34e27` | `507379ee7f118e5f6282271de9f797067f1a4120b06405a42346cd1d12365c75` | `333108e8a1fdff399d605320c815679cca9b8019566e0153cf8b3b977a5a5e69` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
+| v0.70 | `3756c12c2be1cb19c86e2584d692a9487803b20716695d7f6d443547d717a25f` | `0e75fc2fdf9bfb39eb6145e1ccbe3a43fbc51a755a6c62487ee15a4bb8557fc8` | `f2609a4cadf22fde2514a3eff3cbd9cdc1790cfe0205dff2d3b9a8aadba3aa32` | `7454b306a9980edde07608448b3f23b034163bd066196da59876d64bafd129e0` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
+
+### What each hash covers
+
+- `bundleSha256`: the `bundleSha256` field inside `build-manifest.json`.
+- `buildManifestSha256`: exact bytes of `https://clasket.com/build-manifest.json`.
+- `headersSha256`: exact bytes of the Cloudflare `_headers` file used for that release. That file is not served as a public URL. The live check compares the `Content-Security-Policy` response header instead.
+- `cspSha256`: the `Content-Security-Policy` response header value, with surrounding whitespace removed and no trailing newline.
+- `indexHtmlSha256`: body of `https://clasket.com/`.
+- `appHtmlSha256`: body of `https://clasket.com/app`.
+- `agentsHtmlSha256`: body of `https://clasket.com/agents`.
+- `swJsSha256`: body of `https://clasket.com/sw.js`.
+
+### Notes
+
+- **v0.72** — DM sync reliability fix: undecrypted DMs are stored durably instead of dropped after 120 seconds, the sync cursor waits until a failed DM is saved, and Chat info gains Resync messages.
+- **v0.71** — On-chain gas optimizations: compact private-group payloads, finer padding buckets, and a throttled post-quantum ratchet on MegaETH.
+- **v0.70** — Smooth photo zoom and pan, and version renumbering from v69 to the dotted v0.70 format.
+
+## Verify the live site
+
+One command, from a clone of this repository:
+
+```bash
+git clone https://github.com/clasket/agent-sdk.git && cd agent-sdk/web-releases && ./verify-live.sh
+```
+
+Or download just this folder's files and run the script beside them:
+
+```bash
+mkdir -p clasket-web-releases && cd clasket-web-releases && \
+  curl -fsSLO https://raw.githubusercontent.com/clasket/agent-sdk/main/web-releases/releases.json && \
+  curl -fsSLO https://raw.githubusercontent.com/clasket/agent-sdk/main/web-releases/releases.json.sig && \
+  curl -fsSLO https://raw.githubusercontent.com/clasket/agent-sdk/main/web-releases/release-signing-key.pub && \
+  curl -fsSLO https://raw.githubusercontent.com/clasket/agent-sdk/main/web-releases/verify-live.sh && \
+  chmod +x verify-live.sh && ./verify-live.sh
+```
+
+The script checks the signature, then fetches the live `build-manifest.json`, `/`, `/app`, `/agents`, `/sw.js`, and the live `Content-Security-Policy` header, and compares them with the latest entry. It exits 0 only when every check matches.
+
+Needs `bash`, `curl`, `openssl` with Ed25519 support, `python3`, and `sha256sum` or `shasum`.

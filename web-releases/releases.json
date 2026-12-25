@@ -1,0 +1,71 @@
+{
+  "schema": "clasket-web-releases/v1",
+  "site": "https://clasket.com",
+  "hashAlgorithm": "sha256",
+  "latest": "v0.72",
+  "notes": {
+    "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
+    "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
+    "cspSha256": "SHA-256 of the Content-Security-Policy response header value, with surrounding whitespace removed and no trailing newline.",
+    "indexHtmlSha256": "SHA-256 of the body of https://clasket.com/ (index.html).",
+    "appHtmlSha256": "SHA-256 of the body of https://clasket.com/app (app.html).",
+    "agentsHtmlSha256": "SHA-256 of the body of https://clasket.com/agents (agents.html).",
+    "swJsSha256": "SHA-256 of the body of https://clasket.com/sw.js.",
+    "bundleSha256": "bundleSha256 field inside build-manifest.json."
+  },
+  "signing": {
+    "algorithm": "Ed25519",
+    "publicKey": "release-signing-key.pub",
+    "signature": "releases.json.sig",
+    "signatureEncoding": "base64 of the raw 64-byte Ed25519 signature over the exact bytes of releases.json",
+    "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
+  },
+  "releases": [
+    {
+      "version": "v0.72",
+      "buildSha": "v0.72-20261225",
+      "deployedAtUtc": "2026-12-25T09:22:04Z",
+      "workerVersion": 82,
+      "bundleSha256": "66e0be99a7a9ac7451dfa6042cbf1f64bbca0408916fc802cadea22b4d4acbcf",
+      "buildManifestSha256": "3715a1a4c24318f6088c3f352e8abc235c3cd91a79aa02d72efba2a1740314c0",
+      "headersSha256": "1f43e2288746707df69a28e66bfbb3b0aa48d5cebc533c02625a686c71c9c776",
+      "cspSha256": "7b0901bda716dc348dd6fc96cd2ca01af6e145bb1abaf901553c7ad7db16cb87",
+      "swJsSha256": "d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76",
+      "indexHtmlSha256": "824e2d89b2863d7405066eecdb810defa5a43f4c7bab530c1ffd1965ef544410",
+      "appHtmlSha256": "78b3943a859c4a040dad84459696747a0badc17c3d37a4a1c871bd990b1887a5",
+      "agentsHtmlSha256": "17a580896ed65fca971cdf7ec443cbf8677ae244407781a861e251d007d337c2",
+      "summary": "DM sync reliability fix: undecrypted DMs are stored durably instead of dropped after 120 seconds, the sync cursor waits until a failed DM is saved, and Chat info gains Resync messages."
+    },
+    {
+      "version": "v0.71",
+      "buildSha": "v0.71-20261224",
+      "deployedAtUtc": "2026-12-25T00:12:32Z",
+      "workerVersion": 81,
+      "bundleSha256": "3f21c06434ce51d2fa42d6edae116ee6a1663ba8fc3813d182c7d3a5e5d191d6",
+      "buildManifestSha256": "f63d36ab68e5fe39a589a9ac51a0df3415b6afb073051597cffd15338a9b0e76",
+      "headersSha256": "8d9f263cf042bbea03769b671aede94211d8afb4e85d509d3e2df524132e5139",
+      "cspSha256": "d0772733d9fb9f0bcc6413d57832afe3b954a8aae7ff01e38e03f4eee2ad8605",
+      "swJsSha256": "d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76",
+      "indexHtmlSha256": "eda6a1fb0b4124e60ea676e327ed842e23831eda4f9e280f44bbe7d195a34e27",
+      "appHtmlSha256": "507379ee7f118e5f6282271de9f797067f1a4120b06405a42346cd1d12365c75",
+      "agentsHtmlSha256": "333108e8a1fdff399d605320c815679cca9b8019566e0153cf8b3b977a5a5e69",
+      "summary": "On-chain gas optimizations: compact private-group payloads, finer padding buckets, and a throttled post-quantum ratchet on MegaETH."
+    },
+    {
+      "version": "v0.70",
+      "buildSha": "v0.70-20261224",
+      "deployedAtUtc": "2026-12-24T22:29Z",
+      "workerVersion": 77,
+      "bundleSha256": "20133dfd68fca3cc154b1c3473c3259ca122798244c17d05b01c9ddb9777c003",
+      "buildManifestSha256": "ab808b30a55addc8feb7d5921841e5953932dc0e9f14763c82643e7803cb67b5",
+      "headersSha256": "ddad4d3303fc4eb6358d1842f382c989990cad6b9bd603c7261d6e028072c3ea",
+      "cspSha256": "3756c12c2be1cb19c86e2584d692a9487803b20716695d7f6d443547d717a25f",
+      "swJsSha256": "d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76",
+      "indexHtmlSha256": "0e75fc2fdf9bfb39eb6145e1ccbe3a43fbc51a755a6c62487ee15a4bb8557fc8",
+      "appHtmlSha256": "f2609a4cadf22fde2514a3eff3cbd9cdc1790cfe0205dff2d3b9a8aadba3aa32",
+      "agentsHtmlSha256": "7454b306a9980edde07608448b3f23b034163bd066196da59876d64bafd129e0",
+      "summary": "Smooth photo zoom and pan, and version renumbering from v69 to the dotted v0.70 format.",
+      "deployedAtNote": "Deploy notes record 22:29 GMT; seconds were not recorded."
+    }
+  ]
+}
