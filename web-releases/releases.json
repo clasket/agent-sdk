@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.79",
+  "latest": "v0.80",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.80",
+      "buildSha": "v0.80-20261225",
+      "deployedAtUtc": "2026-12-25T21:46:50Z",
+      "workerVersion": 93,
+      "bundleSha256": "5b724bf0b4acd3ade96fb8abc9ea73d30f3db69b6c51a260330fc9d9267439e1",
+      "buildManifestSha256": "fb0226e9afc61ef8cdb46696de2c0a113990114637deb55e9e6da3f632065f3a",
+      "headersSha256": "6f7bdb06769f36c4f602167ab3e40444166a1e2d294c37c45eafb84945060c83",
+      "cspSha256": "3feb248fe7767be0f364dd45bb39deae060e631c12061d22accf19e4e1becee0",
+      "swJsSha256": "e0779b2501de61c55376f27eabc9e965af09a55c59aa3a83ba4383dd196dcc38",
+      "indexHtmlSha256": "b4c8d61d510b4d3aeb06681379ba133d9b019bd6d7ef92373241bb667302193d",
+      "appHtmlSha256": "8e1544b15b04e89965c48904c53c4b0f59130d4f21ede47ccbd688bc55d25086",
+      "agentsHtmlSha256": "58bc4f924c9f362bb6c61bef6f8f5e9c3bfcd37205d1709c9bfe3ab79b9cea4f",
+      "summary": "Service Worker cache bump to clasket-shell-v35 so phones drop the v0.79 application/octet-stream CSS cached by clasket-shell-v34; cacheFirst no longer serves or stores .css/.js responses with the wrong Content-Type. Keeps the v0.79 CSS Content-Type fix (15 Content-Type rules)."
+    },
     {
       "version": "v0.79",
       "buildSha": "v0.79-20261225",
