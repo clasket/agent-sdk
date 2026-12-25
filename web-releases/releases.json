@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.74",
+  "latest": "v0.75",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.75",
+      "buildSha": "v0.75-20261225",
+      "deployedAtUtc": "2026-12-25T12:27:44Z",
+      "workerVersion": 85,
+      "bundleSha256": "37115f4f3bad90630ef13a25e18d085fdfb2f2e535936dcd32a9857b98899fee",
+      "buildManifestSha256": "4453b2d3533286541bd3b7a396eb00d66c871b4babd6bcdb3ffeb15ea374fc33",
+      "headersSha256": "1357745f94301290a8162594b62683d270c2f185645b8ab3b451046b63aeb75e",
+      "cspSha256": "b2fe4b1f0290a5d585b29c531ba20d39c36a1fd8782a903668f6d3146117ab4b",
+      "swJsSha256": "d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76",
+      "indexHtmlSha256": "da1dedb8a8892ab9c6dcc82cd8794b28bf3a2f3416c7fb86e118a1d772ab51ad",
+      "appHtmlSha256": "358a021ea50bdd445d13fd3552f7e94bcef0135dfac39503d202ab71ba615f12",
+      "agentsHtmlSha256": "bd2484dd7f412fb85061ba382319a43c24db2a355c1110d845935c5ce3ecccc2",
+      "summary": "Main site and /agents updated to @clasket/agent-sdk v0.4.0 (opt-in Maximum PQ ML-KEM-1024 + X25519); /agents overview now covers 1:1 direct chats and private groups"
+    },
     {
       "version": "v0.74",
       "buildSha": "v0.74-20261225",

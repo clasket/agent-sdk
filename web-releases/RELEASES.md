@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.75 | v0.75-20261225 | 2026-12-25T12:27:44Z | 85 | `37115f4f3bad90630ef13a25e18d085fdfb2f2e535936dcd32a9857b98899fee` | `4453b2d3533286541bd3b7a396eb00d66c871b4babd6bcdb3ffeb15ea374fc33` | `1357745f94301290a8162594b62683d270c2f185645b8ab3b451046b63aeb75e` |
 | v0.74 | v0.74-20261225 | 2026-12-25T11:37:19Z | 84 | `125775273045c49e4e32ae2d7f5a45becd2ef79d6d8ff509ebe72d0e8cafd788` | `e4a91a006479d61a0427013aedccce49e2095a4ca5492875117ab97459385772` | `62d67568c60935e5d43abbe2bf45feed6b0fc72a939a3a7c6ba265f029bfb845` |
 | v0.73 | v0.73-20261225 | 2026-12-25T10:59:03Z | 83 | `9f96b1da8db21b425703cbf56fed7e8d4ebfd99f770cd3f221bec168485867f6` | `7dea6fb27661ebda318472028d74f7c2815332cfc874f7908d178db7f144a1f0` | `e89f2d36940ab88355ff29d53127515dab09efa1fc5fc2c16f83eb707e4f9162` |
 | v0.72 | v0.72-20261225 | 2026-12-25T09:22:04Z | 82 | `66e0be99a7a9ac7451dfa6042cbf1f64bbca0408916fc802cadea22b4d4acbcf` | `3715a1a4c24318f6088c3f352e8abc235c3cd91a79aa02d72efba2a1740314c0` | `1f43e2288746707df69a28e66bfbb3b0aa48d5cebc533c02625a686c71c9c776` |
@@ -34,6 +35,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.75 | `b2fe4b1f0290a5d585b29c531ba20d39c36a1fd8782a903668f6d3146117ab4b` | `da1dedb8a8892ab9c6dcc82cd8794b28bf3a2f3416c7fb86e118a1d772ab51ad` | `358a021ea50bdd445d13fd3552f7e94bcef0135dfac39503d202ab71ba615f12` | `bd2484dd7f412fb85061ba382319a43c24db2a355c1110d845935c5ce3ecccc2` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
 | v0.74 | `e16ae0356202f7d3a75a2b100a126bff6a9ed737ee62591cadb3be5db91f90a4` | `36b0f7b276d580ced2bf9f1bbbc766b60c6e01dd015ef80fa78ef3e67630b399` | `470dffc5e02a8000c7852fbcf5ef553147788c5d172bfa0e31eadefec66a1fda` | `92ea5fc799b4920c40257debde648c1879c53362285d7dfeef2d78b60bfb6de9` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
 | v0.73 | `c8ea421fc60476e9f235f51ba031f3783c86dee203a1a55604dcbca80cab8467` | `b94a08f1ed3c20b4389fedc6a2683df6ecdc6c23e74eb555523f4ec39a16f2b2` | `6bc6e720abbf5631db10954bbc917a56a20ff12c9b253e67f5fc48dd90cfb21c` | `2c89d4c629bc974fbc3767c5c53f7578f5ae1c17d500e607567877981f62e6dc` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
 | v0.72 | `7b0901bda716dc348dd6fc96cd2ca01af6e145bb1abaf901553c7ad7db16cb87` | `824e2d89b2863d7405066eecdb810defa5a43f4c7bab530c1ffd1965ef544410` | `78b3943a859c4a040dad84459696747a0badc17c3d37a4a1c871bd990b1887a5` | `17a580896ed65fca971cdf7ec443cbf8677ae244407781a861e251d007d337c2` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
@@ -53,6 +55,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.75** — Main site and /agents updated to @clasket/agent-sdk v0.4.0 (opt-in Maximum PQ ML-KEM-1024 + X25519); /agents overview now covers 1:1 direct chats and private groups
 - **v0.74** — Opt-in pinned no-expiry relayer group wrap blobs (CGEB1) and updated website/help docs
 - **v0.73** — Opt-in ML-KEM-1024 + X25519 hybrid KEM and sign-once on-chain group epoch wraps (CGEW1)
 - **v0.72** — DM sync reliability fix: undecrypted DMs are stored durably instead of dropped after 120 seconds, the sync cursor waits until a failed DM is saved, and Chat info gains Resync messages.
