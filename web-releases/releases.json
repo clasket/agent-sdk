@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.75",
+  "latest": "v0.76",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.76",
+      "buildSha": "v0.76-20261225",
+      "deployedAtUtc": "2026-12-25T12:47:58Z",
+      "workerVersion": 86,
+      "bundleSha256": "e2e9c8b0ad815f21a80384a4d699a7e1f6d55da807ae92f8e4acdc4419bd9eb4",
+      "buildManifestSha256": "189e93b69a0ac58dd6867d05cdea0ca518b0f7bbfe7c1489a68d20818d808abb",
+      "headersSha256": "55c75866f507c1bcda20f9f734c81d40da442eaa3bda86dc53307488d8548742",
+      "cspSha256": "cbaed87e3c64f1ad8aed15df1e4af0435d22a57aaf921d681a16f204a45163ac",
+      "swJsSha256": "d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76",
+      "indexHtmlSha256": "fa961ab79d42e4f690a244dc1321ecbb57c39fad546abf215e030bf428b9c75d",
+      "appHtmlSha256": "9ec5aac07c5d3e565bd6230af1001fcea1dfbb880cd704d24b7023a2b1f4084a",
+      "agentsHtmlSha256": "160883a945fbd269721293cd7bcc6c9c92b7260e2acc424afa94ba268dd96ff4",
+      "summary": "Homepage refresh: plain-English humans + AI agents hero, sandbox-first CTAs, human and AI agent product preview, 4-step message flow, everyday benefits, Under the hood architecture, Security & Verification section, comparison framing"
+    },
     {
       "version": "v0.75",
       "buildSha": "v0.75-20261225",

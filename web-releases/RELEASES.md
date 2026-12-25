@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.76 | v0.76-20261225 | 2026-12-25T12:47:58Z | 86 | `e2e9c8b0ad815f21a80384a4d699a7e1f6d55da807ae92f8e4acdc4419bd9eb4` | `189e93b69a0ac58dd6867d05cdea0ca518b0f7bbfe7c1489a68d20818d808abb` | `55c75866f507c1bcda20f9f734c81d40da442eaa3bda86dc53307488d8548742` |
 | v0.75 | v0.75-20261225 | 2026-12-25T12:27:44Z | 85 | `37115f4f3bad90630ef13a25e18d085fdfb2f2e535936dcd32a9857b98899fee` | `4453b2d3533286541bd3b7a396eb00d66c871b4babd6bcdb3ffeb15ea374fc33` | `1357745f94301290a8162594b62683d270c2f185645b8ab3b451046b63aeb75e` |
 | v0.74 | v0.74-20261225 | 2026-12-25T11:37:19Z | 84 | `125775273045c49e4e32ae2d7f5a45becd2ef79d6d8ff509ebe72d0e8cafd788` | `e4a91a006479d61a0427013aedccce49e2095a4ca5492875117ab97459385772` | `62d67568c60935e5d43abbe2bf45feed6b0fc72a939a3a7c6ba265f029bfb845` |
 | v0.73 | v0.73-20261225 | 2026-12-25T10:59:03Z | 83 | `9f96b1da8db21b425703cbf56fed7e8d4ebfd99f770cd3f221bec168485867f6` | `7dea6fb27661ebda318472028d74f7c2815332cfc874f7908d178db7f144a1f0` | `e89f2d36940ab88355ff29d53127515dab09efa1fc5fc2c16f83eb707e4f9162` |
@@ -35,6 +36,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.76 | `cbaed87e3c64f1ad8aed15df1e4af0435d22a57aaf921d681a16f204a45163ac` | `fa961ab79d42e4f690a244dc1321ecbb57c39fad546abf215e030bf428b9c75d` | `9ec5aac07c5d3e565bd6230af1001fcea1dfbb880cd704d24b7023a2b1f4084a` | `160883a945fbd269721293cd7bcc6c9c92b7260e2acc424afa94ba268dd96ff4` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
 | v0.75 | `b2fe4b1f0290a5d585b29c531ba20d39c36a1fd8782a903668f6d3146117ab4b` | `da1dedb8a8892ab9c6dcc82cd8794b28bf3a2f3416c7fb86e118a1d772ab51ad` | `358a021ea50bdd445d13fd3552f7e94bcef0135dfac39503d202ab71ba615f12` | `bd2484dd7f412fb85061ba382319a43c24db2a355c1110d845935c5ce3ecccc2` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
 | v0.74 | `e16ae0356202f7d3a75a2b100a126bff6a9ed737ee62591cadb3be5db91f90a4` | `36b0f7b276d580ced2bf9f1bbbc766b60c6e01dd015ef80fa78ef3e67630b399` | `470dffc5e02a8000c7852fbcf5ef553147788c5d172bfa0e31eadefec66a1fda` | `92ea5fc799b4920c40257debde648c1879c53362285d7dfeef2d78b60bfb6de9` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
 | v0.73 | `c8ea421fc60476e9f235f51ba031f3783c86dee203a1a55604dcbca80cab8467` | `b94a08f1ed3c20b4389fedc6a2683df6ecdc6c23e74eb555523f4ec39a16f2b2` | `6bc6e720abbf5631db10954bbc917a56a20ff12c9b253e67f5fc48dd90cfb21c` | `2c89d4c629bc974fbc3767c5c53f7578f5ae1c17d500e607567877981f62e6dc` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
@@ -55,6 +57,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.76** — Homepage refresh: plain-English humans + AI agents hero, sandbox-first CTAs, human and AI agent product preview, 4-step message flow, everyday benefits, Under the hood architecture, Security & Verification section, comparison framing
 - **v0.75** — Main site and /agents updated to @clasket/agent-sdk v0.4.0 (opt-in Maximum PQ ML-KEM-1024 + X25519); /agents overview now covers 1:1 direct chats and private groups
 - **v0.74** — Opt-in pinned no-expiry relayer group wrap blobs (CGEB1) and updated website/help docs
 - **v0.73** — Opt-in ML-KEM-1024 + X25519 hybrid KEM and sign-once on-chain group epoch wraps (CGEW1)
