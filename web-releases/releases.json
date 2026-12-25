@@ -25,16 +25,16 @@
       "version": "v0.79",
       "buildSha": "v0.79-20261225",
       "deployedAtUtc": "2026-12-25T20:48:27Z",
-      "workerVersion": 91,
+      "workerVersion": 92,
       "bundleSha256": "c913e758410f990fe3976677fdfdce921973f01a649966942a601eded3a3e5ef",
       "buildManifestSha256": "09f714dcb615da89b2e786278f88e1bd5592a36a3ee609fa43bb08cc0c264b4c",
-      "headersSha256": "8d5a683f33315d08c6e2e3107bbae34ab43ca52fadf98a9eadd4d019c1e4f45c",
+      "headersSha256": "1e6facd89513a2e453d005ba21bd86cfec4f10f084a7833006be007664e108de",
       "cspSha256": "6e9b06da28270a000f67a42527e7ac7fd060832946ab75865f2cb9d6dfade57f",
       "swJsSha256": "d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76",
       "indexHtmlSha256": "b470ab15d58902428f3a3a44b16c4fbb0e9640e68456c314db481c21411a38c2",
       "appHtmlSha256": "bdb61afacafe959907723c9831371ce4c8812a8b9f3bddefc25ea74cc4793f7e",
       "agentsHtmlSha256": "bb7a4b871fa3c6a0e2ecadde7865263779134c4753b8005324983100ba71d9d5",
-      "summary": "Unconditional CSK2 for groups up to 150 members (v61 peer-proof gate removed; pre-v60 distributions re-delivered with macKeys) and release-manifest minVersion v0.60 with blocking Update required screen"
+      "summary": "Unconditional CSK2 for groups up to 150 members (v61 peer-proof gate removed; pre-v60 distributions re-delivered with macKeys) and release-manifest minVersion v0.60 with blocking Update required screen. Header fix at 21:32:54 GMT (Worker v92): added /*.css -> text/css; charset=utf-8 and /release-manifest.json -> application/json, which the v0.79 upload had stored as application/octet-stream"
     },
     {
       "version": "v0.78",
