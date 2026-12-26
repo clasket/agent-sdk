@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.89 | v0.89-20261226 | 2026-12-26T17:32:11Z | 105 | `1514f71409a0a2cb890f451bc531d0d962cc255c0c0b4d752387d3f293912475` | `701d9d309879e5738f6cac72febe34433d49ca18dc1be6a424e011f50ec467a4` | `359e193bd4cad2663de8ce16bfb0539b6fa9b4585fb0178c909d75a4d7a14c64` |
 | v0.88 | v0.88-20261226 | 2026-12-26T15:39:09Z | 102 | `a3187e8749b2e98e45c71640d9a3eeca48edf77f3d581063eb31ab136cb3f6bb` | `2dc42d744f9c3156bf6dc105f69be7d65ef0f03e33ddf6b8f44451c1edc29903` | `1b8c26d7eef52b7e7174d4e21744efc85c8c27d675aac97401b61d5579686b8b` |
 | v0.87 | v0.87-20261226 | 2026-12-26T15:18:48Z | 101 | `d59a739c40195140feaa321f24de0356a4bbe6c698500e3846840c6e77372d66` | `e473b0990cc005291a84fe1fac806f7cecbcee0620688a4dee96dc0d3ac5626d` | `a7871ab57b27e9789563e8f060f0e397a693df40c21150244cbfb0cf4ba671e7` |
 | v0.86 | v0.86-20261226 | 2026-12-26T14:11:18Z | 100 | `57b7ebf1752e9d056fc16fd8943e38eba170e821d21fb450b8be82bdfb5ed15c` | `252e3e19d049cbad80b852fb5bb71408bc7c8aeab97324d91facf21fae16b05d` | `d3c9a9e14a8a5f9804b80f0528d0e5f4c41b2984eaba59feca049f36e34fd208` |
@@ -48,6 +49,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.89 | `ecb36df2a6c7894e2968baa3bf68d610a8fdc4a302137807b7ffc7a14ff67786` | `6d526aaaed74a4584a4c6216a27b3e20b5b09d8e51e27fcfd991b16503f45a24` | `c151d605164d06e5543ec4a20357fd8719680ecebfdafe8e3637eb4b1d39ca61` | `ffb5b32ec75b9118fce1eb012ef812394fd3f53930f68aa2b0a30a9d2e7d071a` | `0e05595857c37517c515a9e43805725deefddfb0b3f9a95e8fb84fd03d439bd6` |
 | v0.88 | `dfd9fa7bd373a72e1fe38abe722224592671a9ce510ff2a1598d70bc85d7898c` | `908ed863b98fd2ca5d8c39d844047ec72e22f7dca2d1de8baf8493a8d498d526` | `c78f5cfd8c4cca1a3704bf57770480b74fe856acdbd7397385cf53f11978adef` | `e39c84d0e30d5966138950197e85ec00a88465b286c494bece6f02a6b7011898` | `a7ba143bc0a3c03f1647a1c9dd0828d4be47d0c24a89c24a0ad0ba8fcaf15c05` |
 | v0.87 | `7904da743cc1173cf7141d7182d5f14a0ab56fce8e4c8756e29f3915f62823d7` | `40f230f7075580540cd370e2e0cb8c63ccc5df0ff7b6dd5773efb7e1611944c0` | `405584222b47b2a91eb1f7da6c1d0ed813e85f45b1cdb190ae2010935fe09e7b` | `e63bd080797f49ceb6059f8ffd60cb06d4a8812e102a749325bd173f1f820746` | `838a5adcc6de8422d0786ea0ee9afa400822e81b4e63e65c2763ff8c6315cc09` |
 | v0.86 | `b11fdeda17cbd6b522344d95a46fdcbc4f5b5a015c2f8403fe10b9d093e1c5ef` | `2508825cef612713b96519ef8e9744d27e6d4950153327362e7eb107a324c2a7` | `666bc90b846c5300ea5824e3c4c81ae635fd0cc50be90a0d6ae9dd542d47d3e5` | `0cd0c5962e42cb5cfdbedcd78459c35800e6b2d72897161177ce045169091abd` | `e7adfed3fbaa694cd3178c77dd6670c6a3e3921c8b3d22f025f90373af5678eb` |
@@ -81,6 +83,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.89** — Compact CSK2 sender-key shares (routine shares omit the ML-DSA-65 public key) and minVersion raised to v0.89 (approved by Alex)
 - **v0.88** — Group PQ voice calls for 3-6 member groups and 1:1 PQ video calls (approved by Alex)
 - **v0.87** — Background incoming-call Web Push, local call-log entries, verified ephemeral PQ forward secrecy, and negotiated 5-minute mid-call media key rotation (approved by Alex).
 - **v0.86** — Smoother call audio: in-order frame encryption, earlier encryption setup, ringtone audio closed before mic, mobile Opus tuning; live call-quality pill (approved by Alex)
