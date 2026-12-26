@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.93",
+  "latest": "v0.94",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.94",
+      "buildSha": "v0.94-20261226",
+      "deployedAtUtc": "2026-12-26T22:52:13Z",
+      "workerVersion": 110,
+      "bundleSha256": "ef7e5347437f682b1e362a6c670f1d3af7d7b58b8bf6654858e08a478df8cf8f",
+      "buildManifestSha256": "93dacf2ff5fdefa13376f509e4944bc5b4b1a71b921753ecc9b568941ed73fe5",
+      "headersSha256": "95c05ed925426631023f64e5c7cd0c9515a4517d9c94911ba798fcfe3959e21f",
+      "cspSha256": "3024329d941fe924743ee1eed77426b77f2e29b59b431473b7e4bb423d0ad478",
+      "swJsSha256": "02dc8f75f73a21c17698030fd532519148ad970f4e940a47ec351381f2e9d86f",
+      "indexHtmlSha256": "15e46091d9ebeec300d90ac830956506a09d75ab878ed8b5154696d98792e142",
+      "appHtmlSha256": "57c1ecceb166161ce1084f50c9f4183732b6789de1e79253593b4f86607be4c3",
+      "agentsHtmlSha256": "62b6926fc4218aea3235c72a7e0f05969321d4a86503dce3ccc1dd56aee7f40a",
+      "summary": "Unified line-icon UI pass: replaced mixed button emoji and symbols on the composer bar, chat header, and bottom tabs with one consistent line-icon set, keeping emoji for messages and reactions."
+    },
     {
       "version": "v0.93",
       "buildSha": "v0.93-20261226",

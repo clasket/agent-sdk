@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.94 | v0.94-20261226 | 2026-12-26T22:52:13Z | 110 | `ef7e5347437f682b1e362a6c670f1d3af7d7b58b8bf6654858e08a478df8cf8f` | `93dacf2ff5fdefa13376f509e4944bc5b4b1a71b921753ecc9b568941ed73fe5` | `95c05ed925426631023f64e5c7cd0c9515a4517d9c94911ba798fcfe3959e21f` |
 | v0.93 | v0.93-20261226 | 2026-12-26T21:54:00Z | 109 | `b27690c289e3f223c8ffc3bade016fd3089f5dd9e11529a8846165c1dc99f7bf` | `53075ba3d58973b0c52d8eb038a7e3ea3978e2fcbf7596fce45e8c2cdcb91f88` | `1e5185efb5b0d95173f0c50ea685dc7648428b68260de07273706b02233dc2a6` |
 | v0.92 | v0.92-20261226 | 2026-12-26T19:23:37Z | 108 | `f8cc2e9525424be1e4a149ee667482a5af5b8a5394ea8d750ee7e0854fca80af` | `73207323e844c7a05ab634cdc711fa46631b78845d9932ede55d491587f17c4c` | `2c63f78e2fb41dfc96de42c4ef7722e37c43784d433055b840974ce94acd67b0` |
 | v0.91 | v0.91-20261226 | 2026-12-26T18:41:36Z | 107 | `3e3b8a2a5575616ff8f799fe9fa6bf4540a700a9912a1ae4ffe1091275fefa80` | `f2e72ac0885228edbe59dc2f784c9200cc1ed0bb5d7f8d9587673f4a8f4cbb67` | `d7ff3281bc734cbbf480731b19c55c86c89353ccf513b85748fe2e9de1520bb4` |
@@ -53,6 +54,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.94 | `3024329d941fe924743ee1eed77426b77f2e29b59b431473b7e4bb423d0ad478` | `15e46091d9ebeec300d90ac830956506a09d75ab878ed8b5154696d98792e142` | `57c1ecceb166161ce1084f50c9f4183732b6789de1e79253593b4f86607be4c3` | `62b6926fc4218aea3235c72a7e0f05969321d4a86503dce3ccc1dd56aee7f40a` | `02dc8f75f73a21c17698030fd532519148ad970f4e940a47ec351381f2e9d86f` |
 | v0.93 | `ed6a79c530b46167fdde30d020fc42f6b4cf5153e73879ec5aaafbc140c4b2d2` | `580df05e1d2da0043a4206f204afd3b930d71a61ac77c2b53ce0d6c93d9c75fe` | `a1bd01075ba744f049dba5fe1c6c000cdaedc2f0080561fd0ed1050b9123c230` | `dceb2affd229e515889b4de6f46ceb0fa163c7e9924a67c319a58cd30b88fdfd` | `748d242eaedb7db7d5713307dcb4d2b72b702a89b1b0272b306db13ddb0d7b67` |
 | v0.92 | `f423ce72da337c1c70d540b95c20318714efd34a149dafc59d68599288e37b78` | `ad022683c8c27ac8163c480ff717e587b88ab205b7adf967db3dbb580cc0d9e0` | `f7971adc89f06f9a734650153ec4c212186dd53931b08a522f556e1728441ba2` | `59d49600cf67e2d78cc29dbd32ee75a92d4df01863099d89bdbf4e2fa9f0e537` | `ae21cc85c803d4f55cf58fd48a12e437dad97497409fec5bea068f8befd8a6af` |
 | v0.91 | `b12ccc62d7816721d8d9f00221760441d9374fc382032575dd4950222d14ca8b` | `4427a2247ba41cdc489bd031e213b836dc07e9c27ef2f25f64b79d0dece58a11` | `33b1e539d5f790c6539c7f04f42f56945e3475cefc601d6b61594df914369c88` | `e740b7037401512d3e53c1e0c0217b85c3dba437d87ab290a113086bedc87366` | `3447b739d4d233b97f2ec7b51750a958d5f448eaa558fddf1d81b4a0100fd3e5` |
@@ -91,6 +93,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.94** — Unified line-icon UI pass: replaced mixed button emoji and symbols on the composer bar, chat header, and bottom tabs with one consistent line-icon set, keeping emoji for messages and reactions.
 - **v0.93** — Voice call fix: tuneOpusSdp no longer inserts a blank line before a=ptime:20, so browsers accept the audio SDP offer and answer. Homepage unchanged.
 - **v0.92** — Homepage and /agents now state plainly that Clasket is one shared on-chain network on MegaETH with no message server to deploy and no server silos, and that relayers are optional and pluggable: direct on-chain sends need no relayer, custom https:// relayers work via the Agent SDK or a self-hosted web build, and users or agents on different relayers still interoperate. Adds a sourced XMTP comparison note.
 - **v0.91** — Homepage polish: Protocol + SDK framed as the communications infrastructure with Messenger as the flagship app; 2-agents + 1-human private-group preview; Enterprise & autonomous agents section; agent quickstart; deeper technical sections in collapsible details; sw cache clasket-shell-v45; minVersion v0.89
