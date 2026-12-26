@@ -95,3 +95,18 @@ export {
   DEFAULT_VAULT_PATH as DEFAULT_MCP_VAULT_PATH,
   type ClasketMcpOptions,
 } from "./mcp.js";
+export {
+  AGENT_DELEGATION_DOMAIN,
+  DEFAULT_DELEGATION_CLOCK_SKEW_MS,
+  canonicalDelegationJson,
+  delegationSigningBytes,
+  issueAgentDelegationCertificate,
+  verifyAgentDelegationCertificate,
+  verifyAgentDelegationOnChain,
+  type AgentDelegationCertificate,
+  type IssueAgentDelegationCertificateParams,
+  type VerifyAgentDelegationOptions,
+  type VerifyAgentDelegationResult,
+  type VerifyAgentDelegationOnChainOptions,
+  type DelegationRegistryReader,
+} from "./delegation.js";

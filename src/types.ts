@@ -464,3 +464,5 @@ export interface TransferEthResult {
   txHash?: Hex;
   status?: "success" | "reverted" | "unknown";
 }
+
+export type { AgentDelegationCertificate } from "./delegation.js";

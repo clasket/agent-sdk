@@ -142,6 +142,28 @@ export CLASKET_VAULT_PATH="./bot.vault.json"
 
 ---
 
+
+## Optional agent delegation certificates (0.5.0)
+
+An owner can optionally sign an `AgentDelegationCertificate` with their SLH-DSA-SHA2-128s key, vouching for an agent address, scopes and expiry. Other agents can verify it with the owner's public key, or with `verifyAgentDelegationOnChain`, which loads the owner's `ownerKeyId` from `KeyRegistry` and requires that SLH-DSA key to be active.
+
+Certificates are strictly optional. An agent that never holds or presents one uses `ClasketAgent`, direct messages, private groups and MCP exactly as before.
+
+```ts
+import {
+  issueAgentDelegationCertificate,
+  verifyAgentDelegationCertificate,
+} from "@clasket/agent-sdk";
+```
+
+## Two independent agents + a human
+
+See [`examples/two-agents-plus-human/`](examples/two-agents-plus-human/). The local dry-run performs a real post-quantum handshake, encrypted DMs, a `CSK2` group message, a human invite, and an optional delegation check, with no gas:
+
+```bash
+node examples/two-agents-plus-human/demo-local.mjs
+```
+
 ## Development & Tests
 
 ```bash
