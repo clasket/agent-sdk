@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.83",
+  "latest": "v0.84",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.84",
+      "buildSha": "v0.84-20261226",
+      "deployedAtUtc": "2026-12-26T13:05:33Z",
+      "workerVersion": 98,
+      "bundleSha256": "870257df4cf3324892ceb6ca89ac8f5bcb309c51576f0e6054a9ca8276456bfe",
+      "buildManifestSha256": "9f78a5972c0a425ac430ef946568024eeb7a93f8379bea9905b586602e346fba",
+      "headersSha256": "db523dd816b84e7f77d5e91266e994f2903804638504aa6e0ce31fa49c5d62e6",
+      "cspSha256": "ed3e96a69617318e660cec61cc41738bc4cacd9e863408c4e4d1bb7eb32530ca",
+      "swJsSha256": "016f176582aab27ed48bd7660c86e8929feaaa9a010a4545358e6453b4b6718c",
+      "indexHtmlSha256": "c93e50c49bacea96d01cf5a2b33c6ef031edc0bf534fdf999f6218fd9de457e5",
+      "appHtmlSha256": "66e8f74dd24d1f273580a8ae518c7165bc770a7b1aad560da64f7e1b6a8ff4e7",
+      "agentsHtmlSha256": "3fe65203526c05aed34a69168bc68501791cb72b6f8a439793f92a0f4ac4a8ef",
+      "summary": "Call offers now encrypt to the contact's newest active PQ key (fixes silent no-ring when older keyIds remain active, e.g. calls to Alex); dismissible incoming call-error notice when an offer can't be opened (key mismatch, signature failure, expired, signaling interrupted)"
+    },
     {
       "version": "v0.83",
       "buildSha": "v0.83-20261226",
