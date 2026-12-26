@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.87",
+  "latest": "v0.88",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.88",
+      "buildSha": "v0.88-20261226",
+      "deployedAtUtc": "2026-12-26T15:39:09Z",
+      "workerVersion": 102,
+      "bundleSha256": "a3187e8749b2e98e45c71640d9a3eeca48edf77f3d581063eb31ab136cb3f6bb",
+      "buildManifestSha256": "2dc42d744f9c3156bf6dc105f69be7d65ef0f03e33ddf6b8f44451c1edc29903",
+      "headersSha256": "1b8c26d7eef52b7e7174d4e21744efc85c8c27d675aac97401b61d5579686b8b",
+      "cspSha256": "dfd9fa7bd373a72e1fe38abe722224592671a9ce510ff2a1598d70bc85d7898c",
+      "swJsSha256": "a7ba143bc0a3c03f1647a1c9dd0828d4be47d0c24a89c24a0ad0ba8fcaf15c05",
+      "indexHtmlSha256": "908ed863b98fd2ca5d8c39d844047ec72e22f7dca2d1de8baf8493a8d498d526",
+      "appHtmlSha256": "c78f5cfd8c4cca1a3704bf57770480b74fe856acdbd7397385cf53f11978adef",
+      "agentsHtmlSha256": "e39c84d0e30d5966138950197e85ec00a88465b286c494bece6f02a6b7011898",
+      "summary": "Group PQ voice calls for 3-6 member groups and 1:1 PQ video calls (approved by Alex)"
+    },
     {
       "version": "v0.87",
       "buildSha": "v0.87-20261226",
