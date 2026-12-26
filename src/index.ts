@@ -110,3 +110,6 @@ export {
   type VerifyAgentDelegationOnChainOptions,
   type DelegationRegistryReader,
 } from "./delegation.js";
+
+// 0.6.0: post-quantum 1:1 voice calls for AI agents (wire-compatible with Clasket web v0.86).
+export * from "./voice/index.js";

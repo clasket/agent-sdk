@@ -1,3 +1,4 @@
+import { VoiceCallSession } from "./voice/voice-call-session.js";
 import { promises as fs } from "node:fs";
 import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -32,6 +33,11 @@ export const MCP_TOOL_NAMES = [
   "clasket_publish_keys",
   "clasket_claim_credits",
   "clasket_transfer_eth",
+  "clasket_call_status",
+  "clasket_start_call",
+  "clasket_answer_call",
+  "clasket_reject_call",
+  "clasket_hangup_call",
 ] as const;
 
 export interface ClasketMcpOptions {
@@ -658,6 +664,99 @@ export function createClasketMcpServer(opts: ClasketMcpOptions = {}): McpServer 
         });
         return transferOut(res);
       }),
+  );
+
+  // ---- 0.6.0: post-quantum 1:1 voice calls (signalling + PQ handshake) ----
+  // One call session per MCP process, bound to the unlocked vault. Agent
+  // delegation certificates are not required (they remain strictly optional).
+  let callsPromise: Promise<VoiceCallSession> | undefined;
+  async function getCalls(): Promise<VoiceCallSession> {
+    if (!callsPromise) {
+      callsPromise = (async () => {
+        const agent = await getAgent();
+        const session = agent.createVoiceCallSession();
+        await session.startListening();
+        return session;
+      })();
+      callsPromise.catch(() => {
+        callsPromise = undefined;
+      });
+    }
+    return callsPromise;
+  }
+  function runCalls(fn: (calls: VoiceCallSession) => Promise<Record<string, unknown>>): Promise<ToolResult> {
+    const next = chain.then(async () => {
+      try {
+        return ok(await fn(await getCalls()));
+      } catch (e) {
+        return fail(sanitize(e instanceof Error ? e.message : String(e), secrets));
+      }
+    });
+    chain = next.catch(() => undefined);
+    return next;
+  }
+  const callIdSchema = z.string().regex(/^[0-9a-fA-F]{32}$/).describe("Call id (32 hex chars) from clasket_call_status");
+  const CALL_MEDIA_NOTE =
+    "Call control and the post-quantum handshake only: the MCP server uses the signalling-only media adapter, so no audio is captured or played.";
+
+  server.registerTool(
+    "clasket_call_status",
+    {
+      title: "Clasket: voice call status",
+      description:
+        "Start listening for incoming post-quantum voice calls (if not already listening) and return the current call state, peer, SAS words, signature verification and pending incoming calls. " +
+        CALL_MEDIA_NOTE,
+      inputSchema: {},
+      annotations: { ...READ_ONLY, openWorldHint: true, title: "Clasket: voice call status" },
+    },
+    async () => runCalls(async (calls) => ({ ...calls.getStatus() })),
+  );
+
+  server.registerTool(
+    "clasket_start_call",
+    {
+      title: "Clasket: start voice call",
+      description:
+        "Place a post-quantum end-to-end encrypted 1:1 voice call to a peer address (Clasket web v0.86+ human or another agent) via the relayer. " +
+        CALL_MEDIA_NOTE,
+      inputSchema: { to: addressSchema.describe("Peer address to call") },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true, title: "Clasket: start voice call" },
+    },
+    async ({ to }) => runCalls(async (calls) => ({ ...await calls.startCall(parseAddress(to, "peer")) })),
+  );
+
+  server.registerTool(
+    "clasket_answer_call",
+    {
+      title: "Clasket: answer voice call",
+      description: "Accept a ringing incoming post-quantum voice call (optionally by callId). " + CALL_MEDIA_NOTE,
+      inputSchema: { callId: callIdSchema.optional() },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true, title: "Clasket: answer voice call" },
+    },
+    async ({ callId }) => runCalls(async (calls) => ({ ...await calls.acceptCall(callId) })),
+  );
+
+  server.registerTool(
+    "clasket_reject_call",
+    {
+      title: "Clasket: reject voice call",
+      description:
+        "Reject a ringing incoming voice call locally. Clasket web v0.86 callers learn of a pre-answer decline only via their ring timeout (No answer).",
+      inputSchema: { callId: callIdSchema.optional() },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true, title: "Clasket: reject voice call" },
+    },
+    async ({ callId }) => runCalls(async (calls) => ({ ...await calls.rejectCall(callId) })),
+  );
+
+  server.registerTool(
+    "clasket_hangup_call",
+    {
+      title: "Clasket: hang up voice call",
+      description: "Hang up the current voice call, sending an encrypted hangup to the peer when call keys exist.",
+      inputSchema: {},
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true, title: "Clasket: hang up voice call" },
+    },
+    async () => runCalls(async (calls) => ({ ...await calls.hangup() })),
   );
 
   return server;

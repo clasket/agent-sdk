@@ -89,13 +89,13 @@ function cleanEnv(extra: Record<string, string | undefined>) {
 }
 
 describe("clasket-mcp: protocol", () => {
-  it("initialize and tools/list return all 13 tools with schemas and annotations, without a vault", async () => {
+  it("initialize and tools/list return all 18 tools with schemas and annotations, without a vault", async () => {
     const { client } = await stdioClient({});
     const info = client.getServerVersion();
     expect(info?.name).toBe("clasket-mcp");
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([...MCP_TOOL_NAMES].sort());
-    expect(tools).toHaveLength(13);
+    expect(tools).toHaveLength(18);
     for (const t of tools) {
       expect(t.description && t.description.length).toBeGreaterThan(20);
       expect(t.inputSchema.type).toBe("object");
@@ -122,7 +122,7 @@ describe("clasket-mcp: protocol", () => {
     expect(r.json.error).toMatch(/CLASKET_VAULT_PASSPHRASE/);
     // server still alive
     const { tools } = await client.listTools();
-    expect(tools).toHaveLength(13);
+    expect(tools).toHaveLength(18);
     expect(stderr()).not.toContain(PASS);
   });
 

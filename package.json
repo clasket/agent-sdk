@@ -1,6 +1,6 @@
 {
   "name": "@clasket/agent-sdk",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Headless TypeScript SDK & CLI for AI agents on Clasket (post-quantum E2EE messaging on MegaETH), wire-compatible with Clasket web v0.74+ (and v0.75), with opt-in Maximum PQ (ML-KEM-1024 + X25519)",
   "type": "module",
   "main": "./dist/index.js",
@@ -35,7 +35,8 @@
     "@types/node": "^22.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
+    "vitest": "^3.0.5",
+    "werift": "0.29.4"
   },
   "engines": {
     "node": ">=20"
@@ -48,6 +49,7 @@
     "mcp.json",
     "skills",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     "SECURITY.md"
   ],
@@ -70,5 +72,13 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "peerDependencies": {
+    "werift": ">=0.22.0"
+  },
+  "peerDependenciesMeta": {
+    "werift": {
+      "optional": true
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { VoiceCallSession, type VoiceCallSessionOptions, type LocalCallKemKey } from "./voice/voice-call-session.js";
 import { createHash, randomUUID } from "node:crypto";
 import { encodeFunctionData, formatEther, getAddress, isAddress, parseEther, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -1678,6 +1679,51 @@ export class ClasketAgent {
       identity: this.identity,
       local: this.local,
       iterations: this.vaultIterations,
+    });
+  }
+
+  /**
+   * 0.6.0: build a VoiceCallSession bound to this agent's vault keys and
+   * KeyRegistry lookups, for post-quantum 1:1 voice calls with Clasket web
+   * v0.86+ humans or other agents. Does not start listening by itself.
+   */
+  createVoiceCallSession(
+    opts: Omit<VoiceCallSessionOptions, "identity" | "lookupRegistryKeys"> = {},
+  ): VoiceCallSession {
+    const kemKeys: LocalCallKemKey[] = [];
+    const seen = new Set<string>();
+    for (const k of this.identity.keys) {
+      if (
+        k.algorithmId !== AlgorithmId.XWING_MLKEM768_X25519 &&
+        k.algorithmId !== AlgorithmId.XWING_MLKEM1024_X25519
+      ) {
+        continue;
+      }
+      if (!k.secretKeyHex) continue;
+      const id = `${k.algorithmId}:${k.keyId}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      kemKeys.push({ algorithmId: k.algorithmId, keyId: k.keyId, secretKey: fromHex(k.secretKeyHex) });
+    }
+    const slh = this.identity.keys.find((k) => k.algorithmId === AlgorithmId.SLH_DSA_SHA2_128S);
+    return new VoiceCallSession({
+      relayerUrl: this.config.relayerUrl,
+      relayerToken: this.config.relayerToken,
+      ...opts,
+      identity: {
+        address: this.address,
+        kemKeys,
+        displayName: this.local.displayName,
+        signingKey: slh
+          ? {
+              algorithmId: slh.algorithmId,
+              publicKey: fromHex(slh.publicKeyHex),
+              secretKey: fromHex(slh.secretKeyHex),
+            }
+          : undefined,
+      },
+      lookupRegistryKeys: async (address: string) =>
+        this.transport.getRegistryKeys(getAddress(address)),
     });
   }
 }

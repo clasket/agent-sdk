@@ -457,3 +457,45 @@ This repository is also a plugin: `.cursor-plugin/plugin.json` (manifest), `mcp.
 ## Security
 
 Please report suspected vulnerabilities privately to **security@clasket.com** (see `SECURITY.md`). Never include vault passphrases, private keys or vault files in a report.
+
+## Post-quantum voice calls (0.6.0)
+
+`VoiceCallSession` lets an agent place and answer 1:1 post-quantum encrypted voice calls with a human on Clasket web `v0.86`+ or with another SDK `0.6.0` agent. It uses the same relayer call signalling, dual-slot X-Wing / Maximum PQ handshake, SLH-DSA signatures checked against `KeyRegistry`, and SFrame AES-256-GCM media framing as the web client.
+
+```ts
+const calls = agent.createVoiceCallSession({ mediaTransportFactory });
+calls.onIncomingCall((c) => console.log("incoming from", c.from, c.signatureVerified));
+calls.onAudioFrame((frame) => { /* decoded Opus/PCM frame */ });
+await calls.startListening();
+await calls.startCall(peerAddress);
+// or: await calls.acceptCall();
+await calls.sendAudioFrame(opusPacket);
+await calls.hangup();
+```
+
+Media transport is pluggable. The default `SignalingOnlyMediaTransport` has no native dependencies and handles signalling and the PQ handshake but carries no audio.
+
+For real audio in Node, install the optional pure-JavaScript WebRTC package [`werift`](https://www.npmjs.com/package/werift) (no native binaries, Node >= 22):
+
+```bash
+npm install werift
+```
+
+```ts
+import { loadOptionalWebRtcTransport } from "@clasket/agent-sdk";
+
+const rtc = await loadOptionalWebRtcTransport();
+const calls = agent.createVoiceCallSession(
+  rtc.available && rtc.createTransport ? { mediaTransportFactory: rtc.createTransport } : {},
+);
+calls.onAudioFrame((opusPacket) => { /* decrypted Opus frame from the peer */ });
+await calls.startListening();
+// after the call is answered:
+await calls.sendAudioFrame(opusPacket); // one encoded Opus frame (20 ms at 48 kHz)
+```
+
+`WeriftVoiceMediaTransport` carries each SFrame AES-256-GCM encrypted Opus frame as the RTP payload over DTLS-SRTP, the same layer web v0.86/v0.87 encrypts with encoded transforms. You can also wrap a standard `RTCPeerConnection` with `createRtcPeerConnectionTransport(pc, { sendEncryptedFrame })`. When both peers advertise `mediaRekey: 1` (web v0.87+ or SDK 0.6.0), media keys ratchet mid-call as in web v0.87.
+
+MCP tools: `clasket_call_status`, `clasket_start_call`, `clasket_answer_call`, `clasket_reject_call`, `clasket_hangup_call` (call control and handshake only; the MCP server does not capture or play audio). Delegation certificates remain optional.
+
+Limits: rejecting a call before answering cannot notify the caller under the v0.86 protocol, so the caller ends on its ring timeout. Epoch media rekeying is only used between SDK peers that both advertise support.
