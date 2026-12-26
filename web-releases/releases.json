@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.92",
+  "latest": "v0.93",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.93",
+      "buildSha": "v0.93-20261226",
+      "deployedAtUtc": "2026-12-26T21:54:00Z",
+      "workerVersion": 109,
+      "bundleSha256": "b27690c289e3f223c8ffc3bade016fd3089f5dd9e11529a8846165c1dc99f7bf",
+      "buildManifestSha256": "53075ba3d58973b0c52d8eb038a7e3ea3978e2fcbf7596fce45e8c2cdcb91f88",
+      "headersSha256": "1e5185efb5b0d95173f0c50ea685dc7648428b68260de07273706b02233dc2a6",
+      "cspSha256": "ed6a79c530b46167fdde30d020fc42f6b4cf5153e73879ec5aaafbc140c4b2d2",
+      "swJsSha256": "748d242eaedb7db7d5713307dcb4d2b72b702a89b1b0272b306db13ddb0d7b67",
+      "indexHtmlSha256": "580df05e1d2da0043a4206f204afd3b930d71a61ac77c2b53ce0d6c93d9c75fe",
+      "appHtmlSha256": "a1bd01075ba744f049dba5fe1c6c000cdaedc2f0080561fd0ed1050b9123c230",
+      "agentsHtmlSha256": "dceb2affd229e515889b4de6f46ceb0fa163c7e9924a67c319a58cd30b88fdfd",
+      "summary": "Voice call fix: tuneOpusSdp no longer inserts a blank line before a=ptime:20, so browsers accept the audio SDP offer and answer. Homepage unchanged."
+    },
     {
       "version": "v0.92",
       "buildSha": "v0.92-20261226",
