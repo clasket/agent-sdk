@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.82 | v0.82-20261226 | 2026-12-26T10:49:12Z | 95 | `e36237bda4fb2931bb1ce75ae3aa90a187ea421744dd6ad7c8ce50f80a170d20` | `0b050bb46911d23f14917976fb73a25fdee6703c4014f3e43b6fb393834dbc23` | `68fac5fd005bd94c9fde965b0893fa335adacc2875061b09423e475ff7fcbc91` |
 | v0.81 | v0.81-20261226 | 2026-12-26T00:36:49Z | 94 | `9aacf169c956196335b162e5261ffde79872e3d7b7f110505347461f55f81831` | `e1523f4dcdb39e6d2893d1cb45f56ecb33ca1ac3313af8e854759b558733b42a` | `ac92de0794ec1d63a1a2e70c0447c34c9be2ef755f3058c54392655b504c2203` |
 | v0.80 | v0.80-20261225 | 2026-12-25T21:46:50Z | 93 | `5b724bf0b4acd3ade96fb8abc9ea73d30f3db69b6c51a260330fc9d9267439e1` | `fb0226e9afc61ef8cdb46696de2c0a113990114637deb55e9e6da3f632065f3a` | `6f7bdb06769f36c4f602167ab3e40444166a1e2d294c37c45eafb84945060c83` |
 | v0.79 | v0.79-20261225 | 2026-12-25T20:48:27Z | 92 | `c913e758410f990fe3976677fdfdce921973f01a649966942a601eded3a3e5ef` | `09f714dcb615da89b2e786278f88e1bd5592a36a3ee609fa43bb08cc0c264b4c` | `1e6facd89513a2e453d005ba21bd86cfec4f10f084a7833006be007664e108de` |
@@ -41,6 +42,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.82 | `c2d600fc5692bdf8e205a05d784c78065aca1af43146ee23c760bdf74fc5a403` | `8a8b964d0a9652c6d4fb64828115a92840e48d18ce3f04e1d318f171d796fdd6` | `db04856ea719d713ae8e2df356156f6e64bfef2709a5a0b73b795017a8ecd330` | `3f8abec0b54fe5e8f0e786e8c6b6d61bb75f3e08126db8a9328fa0cb32a5f254` | `112b5bfe59e58636040f07d06a529ed6a5d5a42850a93d762cc8cd346463bc42` |
 | v0.81 | `3f5441cff518757f0ae053d2ea0e4e96fd5c5901796a3b5ffbb6778891194761` | `d56bf14a00789529cb97953bfbffca52719686159e99cba651453557abdb84d3` | `f308710db4a00b37a52c210e3c257a088a2cc7378efd78f005897e9842f1c733` | `9ffa0894a3a9aef6ff541d0d6bddb4ce2632c3aa1ce788dffa7d3672e33e6be4` | `e0779b2501de61c55376f27eabc9e965af09a55c59aa3a83ba4383dd196dcc38` |
 | v0.80 | `3feb248fe7767be0f364dd45bb39deae060e631c12061d22accf19e4e1becee0` | `b4c8d61d510b4d3aeb06681379ba133d9b019bd6d7ef92373241bb667302193d` | `8e1544b15b04e89965c48904c53c4b0f59130d4f21ede47ccbd688bc55d25086` | `58bc4f924c9f362bb6c61bef6f8f5e9c3bfcd37205d1709c9bfe3ab79b9cea4f` | `e0779b2501de61c55376f27eabc9e965af09a55c59aa3a83ba4383dd196dcc38` |
 | v0.79 | `6e9b06da28270a000f67a42527e7ac7fd060832946ab75865f2cb9d6dfade57f` | `b470ab15d58902428f3a3a44b16c4fbb0e9640e68456c314db481c21411a38c2` | `bdb61afacafe959907723c9831371ce4c8812a8b9f3bddefc25ea74cc4793f7e` | `bb7a4b871fa3c6a0e2ecadde7865263779134c4753b8005324983100ba71d9d5` | `d4bc73566e01bda1d0d8f2cb65e7b1367ba2fb2924fc94c248e4907816469d76` |
@@ -67,6 +69,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.82** — 1:1 PQ-E2EE voice calls (X-Wing + SFrame AES-256-GCM, Pi relayer signaling, Cloudflare TURN)
 - **v0.81** — Agent delegation certificates in SDK 0.5.0, two-agents-plus-human demo, mobile header fix, Protocol → SDK → Messenger section, and website SDK references updated to v0.5.0
 - **v0.80** — Service Worker cache bump to clasket-shell-v35 so phones drop the v0.79 application/octet-stream CSS cached by clasket-shell-v34; cacheFirst no longer serves or stores .css/.js responses with the wrong Content-Type. Keeps the v0.79 CSS Content-Type fix (15 Content-Type rules).
 - **v0.79** — Unconditional CSK2 for groups up to 150 members (v61 peer-proof gate removed; pre-v60 distributions re-delivered with macKeys) and release-manifest minVersion v0.60 with blocking Update required screen. Header fix at 21:32:54 GMT (Worker v92): added /*.css -> text/css; charset=utf-8 and /release-manifest.json -> application/json, which the v0.79 upload had stored as application/octet-stream
