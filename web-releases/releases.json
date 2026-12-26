@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.85",
+  "latest": "v0.86",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.86",
+      "buildSha": "v0.86-20261226",
+      "deployedAtUtc": "2026-12-26T14:11:18Z",
+      "workerVersion": 100,
+      "bundleSha256": "57b7ebf1752e9d056fc16fd8943e38eba170e821d21fb450b8be82bdfb5ed15c",
+      "buildManifestSha256": "252e3e19d049cbad80b852fb5bb71408bc7c8aeab97324d91facf21fae16b05d",
+      "headersSha256": "d3c9a9e14a8a5f9804b80f0528d0e5f4c41b2984eaba59feca049f36e34fd208",
+      "cspSha256": "b11fdeda17cbd6b522344d95a46fdcbc4f5b5a015c2f8403fe10b9d093e1c5ef",
+      "swJsSha256": "e7adfed3fbaa694cd3178c77dd6670c6a3e3921c8b3d22f025f90373af5678eb",
+      "indexHtmlSha256": "2508825cef612713b96519ef8e9744d27e6d4950153327362e7eb107a324c2a7",
+      "appHtmlSha256": "666bc90b846c5300ea5824e3c4c81ae635fd0cc50be90a0d6ae9dd542d47d3e5",
+      "agentsHtmlSha256": "0cd0c5962e42cb5cfdbedcd78459c35800e6b2d72897161177ce045169091abd",
+      "summary": "Smoother call audio: in-order frame encryption, earlier encryption setup, ringtone audio closed before mic, mobile Opus tuning; live call-quality pill (approved by Alex)"
+    },
     {
       "version": "v0.85",
       "buildSha": "v0.85-20261226",
