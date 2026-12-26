@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.92 | v0.92-20261226 | 2026-12-26T19:23:37Z | 108 | `f8cc2e9525424be1e4a149ee667482a5af5b8a5394ea8d750ee7e0854fca80af` | `73207323e844c7a05ab634cdc711fa46631b78845d9932ede55d491587f17c4c` | `2c63f78e2fb41dfc96de42c4ef7722e37c43784d433055b840974ce94acd67b0` |
 | v0.91 | v0.91-20261226 | 2026-12-26T18:41:36Z | 107 | `3e3b8a2a5575616ff8f799fe9fa6bf4540a700a9912a1ae4ffe1091275fefa80` | `f2e72ac0885228edbe59dc2f784c9200cc1ed0bb5d7f8d9587673f4a8f4cbb67` | `d7ff3281bc734cbbf480731b19c55c86c89353ccf513b85748fe2e9de1520bb4` |
 | v0.90 | v0.90-20261226 | 2026-12-26T18:06:50Z | 106 | `b008bd6071e230e53e04548d38887f2333b58af2b818239bd0ef4ad734c0d5f5` | `f20c5c53d51432ca885eeb304a144d8771185e8be7d8a4c2db559ea586b4ffd9` | `84449631b2bd50e306efba6c0ee7a772483e4e95387debc563759606b85332f8` |
 | v0.89 | v0.89-20261226 | 2026-12-26T17:32:11Z | 105 | `1514f71409a0a2cb890f451bc531d0d962cc255c0c0b4d752387d3f293912475` | `701d9d309879e5738f6cac72febe34433d49ca18dc1be6a424e011f50ec467a4` | `359e193bd4cad2663de8ce16bfb0539b6fa9b4585fb0178c909d75a4d7a14c64` |
@@ -51,6 +52,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.92 | `f423ce72da337c1c70d540b95c20318714efd34a149dafc59d68599288e37b78` | `ad022683c8c27ac8163c480ff717e587b88ab205b7adf967db3dbb580cc0d9e0` | `f7971adc89f06f9a734650153ec4c212186dd53931b08a522f556e1728441ba2` | `59d49600cf67e2d78cc29dbd32ee75a92d4df01863099d89bdbf4e2fa9f0e537` | `ae21cc85c803d4f55cf58fd48a12e437dad97497409fec5bea068f8befd8a6af` |
 | v0.91 | `b12ccc62d7816721d8d9f00221760441d9374fc382032575dd4950222d14ca8b` | `4427a2247ba41cdc489bd031e213b836dc07e9c27ef2f25f64b79d0dece58a11` | `33b1e539d5f790c6539c7f04f42f56945e3475cefc601d6b61594df914369c88` | `e740b7037401512d3e53c1e0c0217b85c3dba437d87ab290a113086bedc87366` | `3447b739d4d233b97f2ec7b51750a958d5f448eaa558fddf1d81b4a0100fd3e5` |
 | v0.90 | `80f6e2c553eca1a6d953e484c08fe0649fd435a04926616f856c79eb0f88d6ce` | `64e658cf3c920465cdc815cbcc7fde8e085922141bb52c98e50a4b6cb543188d` | `f7aedd11b421b245fc2569cfdeb64c74fcc0f6188013c175253a401229308b1c` | `15ad5f1bf449e8dc119168a08768552339c2361d0e10498641e262752a313e11` | `bed1f7cace0ff840b05e4d3fa01e716271100f54c5fe5bf3e83cfec2e13306b0` |
 | v0.89 | `ecb36df2a6c7894e2968baa3bf68d610a8fdc4a302137807b7ffc7a14ff67786` | `6d526aaaed74a4584a4c6216a27b3e20b5b09d8e51e27fcfd991b16503f45a24` | `c151d605164d06e5543ec4a20357fd8719680ecebfdafe8e3637eb4b1d39ca61` | `ffb5b32ec75b9118fce1eb012ef812394fd3f53930f68aa2b0a30a9d2e7d071a` | `0e05595857c37517c515a9e43805725deefddfb0b3f9a95e8fb84fd03d439bd6` |
@@ -87,6 +89,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.92** — Homepage and /agents now state plainly that Clasket is one shared on-chain network on MegaETH with no message server to deploy and no server silos, and that relayers are optional and pluggable: direct on-chain sends need no relayer, custom https:// relayers work via the Agent SDK or a self-hosted web build, and users or agents on different relayers still interoperate. Adds a sourced XMTP comparison note.
 - **v0.91** — Homepage polish: Protocol + SDK framed as the communications infrastructure with Messenger as the flagship app; 2-agents + 1-human private-group preview; Enterprise & autonomous agents section; agent quickstart; deeper technical sections in collapsible details; sw cache clasket-shell-v45; minVersion v0.89
 - **v0.90** — Website positioning copy: post-quantum encrypted messaging and voice for humans and AI agents, messages 100% on-chain, zero central message server; SDK 0.6.1; sw cache clasket-shell-v44; minVersion v0.89
 - **v0.89** — Compact CSK2 sender-key shares (routine shares omit the ML-DSA-65 public key) and minVersion raised to v0.89 (approved by Alex)

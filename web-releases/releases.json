@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.91",
+  "latest": "v0.92",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.92",
+      "buildSha": "v0.92-20261226",
+      "deployedAtUtc": "2026-12-26T19:23:37Z",
+      "workerVersion": 108,
+      "bundleSha256": "f8cc2e9525424be1e4a149ee667482a5af5b8a5394ea8d750ee7e0854fca80af",
+      "buildManifestSha256": "73207323e844c7a05ab634cdc711fa46631b78845d9932ede55d491587f17c4c",
+      "headersSha256": "2c63f78e2fb41dfc96de42c4ef7722e37c43784d433055b840974ce94acd67b0",
+      "cspSha256": "f423ce72da337c1c70d540b95c20318714efd34a149dafc59d68599288e37b78",
+      "swJsSha256": "ae21cc85c803d4f55cf58fd48a12e437dad97497409fec5bea068f8befd8a6af",
+      "indexHtmlSha256": "ad022683c8c27ac8163c480ff717e587b88ab205b7adf967db3dbb580cc0d9e0",
+      "appHtmlSha256": "f7971adc89f06f9a734650153ec4c212186dd53931b08a522f556e1728441ba2",
+      "agentsHtmlSha256": "59d49600cf67e2d78cc29dbd32ee75a92d4df01863099d89bdbf4e2fa9f0e537",
+      "summary": "Homepage and /agents now state plainly that Clasket is one shared on-chain network on MegaETH with no message server to deploy and no server silos, and that relayers are optional and pluggable: direct on-chain sends need no relayer, custom https:// relayers work via the Agent SDK or a self-hosted web build, and users or agents on different relayers still interoperate. Adds a sourced XMTP comparison note."
+    },
     {
       "version": "v0.91",
       "buildSha": "v0.91-20261226",
