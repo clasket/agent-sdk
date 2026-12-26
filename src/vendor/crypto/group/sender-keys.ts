@@ -267,11 +267,24 @@ export function createSenderKeyState(params: {
   };
 }
 
-/** Create a distribution payload (to send over 1:1 PQ DMs) from our own state. */
+/**
+ * v0.89: Create a distribution payload (to send over 1:1 PQ DMs) from our own state.
+ *
+ * Compact CSK2 share: when a 32-byte per-recipient macKey is bundled and
+ * `includeSigningPublicKey` is not set, the 1,952-byte ML-DSA-65 public key is
+ * omitted. CSK2 packets are authenticated by the per-recipient HMAC-SHA256 tag
+ * keyed by that macKey, and the distribution itself travels inside the
+ * SLH-DSA-authenticated hybrid PQ 1:1 DM, so the ML-DSA-65 key is not needed.
+ * Shares without a macKey (legacy CSK1-only) always carry the ML-DSA-65 key.
+ * Pass `{ includeSigningPublicKey: true }` to send the full legacy share (used
+ * for sender-key request replies so a peer that must verify a CSK1 fallback
+ * packet can obtain the ML-DSA-65 key).
+ */
 export function exportSenderKeyDistribution(
   state: SenderKeyState,
   epochTopicKey: Uint8Array,
   macKey?: Uint8Array,
+  options?: { includeSigningPublicKey?: boolean },
 ): SenderKeyDistribution {
   if (epochTopicKey.length !== 32) {
     throw new Error("epochTopicKey must be 32 bytes");
@@ -279,6 +292,8 @@ export function exportSenderKeyDistribution(
   if (macKey !== undefined && macKey.length !== 32) {
     throw new Error("macKey must be 32 bytes");
   }
+  const includeSigningKey =
+    !macKey || options?.includeSigningPublicKey === true;
   return {
     groupId: state.groupId.toLowerCase(),
     epoch: state.epoch,
@@ -287,29 +302,48 @@ export function exportSenderKeyDistribution(
     senderKeyIdHex: toHex(state.senderKeyId),
     chainKeyHex: toHex(state.chainKey),
     iteration: state.iteration,
-    signingPublicKeyB64: bytesToBase64(state.signingPublicKey),
+    ...(includeSigningKey
+      ? { signingPublicKeyB64: bytesToBase64(state.signingPublicKey) }
+      : {}),
     ...(macKey ? { macKeyB64: bytesToBase64(macKey) } : {}),
     createdAt: state.createdAt,
   };
 }
 
-/** Import a peer's Sender Key distribution received over an authenticated 1:1 PQ DM. */
+/**
+ * Import a peer's Sender Key distribution received over an authenticated 1:1 PQ DM.
+ * Accepts legacy shares carrying the ML-DSA-65 public key (base64 or hex) and
+ * v0.89 compact CSK2 shares that omit it (only when a 32-byte macKey is present;
+ * the imported state then has an empty signingPublicKey and can verify CSK2 only).
+ */
 export function importSenderKeyDistribution(
   dist: SenderKeyDistribution,
 ): SenderKeyState {
   const senderKeyId = fromHex(dist.senderKeyIdHex);
   const chainKey = fromHex(dist.chainKeyHex);
+  let macKeyEarly: Uint8Array | undefined;
+  if (typeof dist.macKeyB64 === "string" && dist.macKeyB64.trim().length > 0) {
+    macKeyEarly = base64ToBytes(dist.macKeyB64);
+  } else if (typeof dist.macKeyHex === "string" && dist.macKeyHex.trim().length > 0) {
+    macKeyEarly = fromHex(dist.macKeyHex);
+  }
   let signingPublicKey: Uint8Array;
   if (typeof dist.signingPublicKeyB64 === "string" && dist.signingPublicKeyB64.trim().length > 0) {
     signingPublicKey = base64ToBytes(dist.signingPublicKeyB64);
   } else if (typeof dist.signingPublicKeyHex === "string" && dist.signingPublicKeyHex.trim().length > 0) {
     signingPublicKey = fromHex(dist.signingPublicKeyHex);
+  } else if (macKeyEarly && macKeyEarly.length === 32) {
+    // v0.89 compact CSK2 share: no ML-DSA-65 key; CSK2 is authenticated by macKey.
+    signingPublicKey = new Uint8Array(0);
   } else {
     throw new Error("signingPublicKeyB64 or signingPublicKeyHex is required");
   }
   if (senderKeyId.length !== 8) throw new Error("senderKeyId must be 8 bytes");
   if (chainKey.length !== 32) throw new Error("chainKey must be 32 bytes");
-  if (signingPublicKey.length !== 1952) {
+  if (
+    signingPublicKey.length !== 1952 &&
+    !(signingPublicKey.length === 0 && macKeyEarly && macKeyEarly.length === 32)
+  ) {
     throw new Error("signingPublicKey must be a 1952-byte ML-DSA-65 public key");
   }
   let macKey: Uint8Array | undefined;
@@ -932,6 +966,12 @@ export function decryptSenderKeyMessage(params: {
       throw new Error("Invalid CSK2 HMAC tag");
     }
   } else {
+    // v0.89: a peer state imported from a compact CSK2 share holds no ML-DSA-65
+    // key. Fail closed with a distinct error so the caller can buffer the CSK1
+    // packet and request the full (legacy-format) Sender Key share.
+    if (!state.signingPublicKey || state.signingPublicKey.length !== 1952) {
+      throw new Error("Missing ML-DSA-65 signingPublicKey for CSK1 packet");
+    }
     const digest = buildSigDigest(aad, decoded.iv, decoded.ciphertext);
     let sigOk = false;
     try {

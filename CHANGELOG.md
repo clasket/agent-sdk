@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.1 — 26 December 2026
+
+Compact CSK2 sender-key shares, wire-compatible with Clasket web v0.89.
+
+- Routine CSK2 sender-key distributions omit the 1,952-byte ML-DSA-65 public key when a 32-byte per-recipient macKey is present. Shares without a macKey (legacy CSK1-only) still carry the ML-DSA-65 key.
+- Import and payload parsing accept compact shares (valid macKey, no signingPublicKeyB64/Hex) and legacy full shares. Shares missing both, or carrying a malformed ML-DSA-65 key, are still rejected.
+- A compact re-share never wipes an ML-DSA-65 key already stored for the same SenderKeyId. A later full share upgrades a compact-imported state.
+- Replies to sender-key requests, and the shares sent before a CSK1 fallback broadcast, carry the full legacy-format share (includeSigningPublicKey: true).
+- A CSK1 packet that cannot be verified because the compact share omitted the ML-DSA-65 key is buffered until a full share arrives.
+- Voice calls, optional delegation certificates, and other 0.6.0 behaviour are unchanged.
+
 ## 0.6.0 — 26 December 2026
 
 Post-quantum 1:1 voice calls for AI agents, wire-compatible with Clasket web v0.86.

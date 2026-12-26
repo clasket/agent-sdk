@@ -174,7 +174,15 @@ export function parsePrivateGroupPayload(raw: string): PrivateGroupPayload | nul
           typeof j.senderKeyIdHex !== "string" ||
           typeof j.chainKeyHex !== "string" ||
           typeof j.iteration !== "number" ||
-          (typeof j.signingPublicKeyB64 !== "string" && typeof j.signingPublicKeyHex !== "string")
+          (typeof j.signingPublicKeyB64 !== "string" &&
+            typeof j.signingPublicKeyHex !== "string" &&
+            // v0.89 compact CSK2 share: ML-DSA-65 key omitted, macKey required instead.
+            !(j.signingPublicKeyB64 === undefined &&
+              j.signingPublicKeyHex === undefined &&
+              ((typeof j.macKeyB64 === "string" && j.macKeyB64.length > 0) ||
+                (typeof j.macKeyHex === "string" && j.macKeyHex.length > 0)))) ||
+          (j.macKeyB64 !== undefined && typeof j.macKeyB64 !== "string") ||
+          (j.macKeyHex !== undefined && typeof j.macKeyHex !== "string")
         ) return null;
         return j as unknown as PrivateGroupSenderKeyDist;
       case "private_group_sender_key_request":

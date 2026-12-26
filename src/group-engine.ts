@@ -105,6 +105,18 @@ export interface GroupEngineHost {
   }): Promise<Hex>;
 }
 
+function hexByteLen(hex: unknown): number {
+  if (typeof hex !== "string") return 0;
+  const h = hex.replace(/^0x/i, "");
+  return h.length % 2 === 0 ? h.length / 2 : 0;
+}
+
+const SENDER_KEY_SELF_HEAL_COOLDOWN_MS = 5 * 60_000;
+const SENDER_KEY_REQUEST_MAX_AGE_MS = 30 * 60_000;
+const inboundSkAutoReplyLastSentAt = new Map<string, number>();
+/** v0.89: groupId:epoch:senderKeyIdHex -> members already sent the full share. */
+const fullSigningKeyShareSent = new Map<string, Set<string>>();
+
 const PENDING_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const PENDING_CAP = 200;
 const hx = (h: string): Hex => (h.startsWith("0x") ? h : "0x" + h) as Hex;
@@ -502,7 +514,22 @@ export class GroupEngine {
         ) {
           // v62: a re-distribution of the same SenderKeyId never rewinds our chain.
           if (!existing.macKeyHex && incoming.macKeyHex) existing.macKeyHex = incoming.macKeyHex;
+          // v0.89: a full (legacy-format) re-share upgrades a compact-imported state
+          // that has no ML-DSA-65 key, so later CSK1 fallback packets can be verified.
+          if (hexByteLen(incoming.signingPublicKeyHex) === 1952 && hexByteLen(existing.signingPublicKeyHex) !== 1952) {
+            existing.signingPublicKeyHex = incoming.signingPublicKeyHex;
+          }
         } else {
+          // v0.89: replacing the same SenderKeyId with a compact share must not drop an
+          // ML-DSA-65 key we already hold for it.
+          if (
+            existing &&
+            lc(String(existing.senderKeyIdHex)) === lc(String(incoming.senderKeyIdHex)) &&
+            hexByteLen(incoming.signingPublicKeyHex) !== 1952 &&
+            hexByteLen(existing.signingPublicKeyHex) === 1952
+          ) {
+            incoming.signingPublicKeyHex = existing.signingPublicKeyHex;
+          }
           bucket.peers[sender] = incoming;
         }
         replay = true;
@@ -510,7 +537,11 @@ export class GroupEngine {
         return [];
       }
     } else if (pg.type === "private_group_sender_key_request") {
-      // Self-heal is answered by sendGroupMessage re-distribution; requests are not surfaced.
+      // v0.89: reply with the full legacy-format share (including the ML-DSA-65 key)
+      // so a requester that buffered a CSK1 fallback packet can verify it.
+      // Routine shares stay compact. Stale requests (older than 30 min) are ignored
+      // so a historical catch-up does not spend gas.
+      await this.replyToSenderKeyRequest(pg, from, meta.transport);
       return [];
     } else if (pg.type === "private_group_message") {
       const cur = this.groups[gid];
@@ -558,6 +589,7 @@ export class GroupEngine {
       return { matched: true, messages: [] };
     }
     let missing = false;
+    let missingSigningKey = false;
     for (const bucket of matching) {
       const gid = normGroupId(bucket.groupId);
       const grp = this.groups[gid];
@@ -596,13 +628,18 @@ export class GroupEngine {
           }
           const m = this.messageFromPayload(pg, peerAddr, sMeta, "sender_keys");
           return { matched: true, messages: m ? [m] : [] };
-        } catch {
+        } catch (e) {
+          // v0.89: a compact share left this peer without the ML-DSA-65 key.
+          // Keep the CSK1 packet buffered until a full share arrives.
+          if (e instanceof Error && e.message.startsWith("Missing ML-DSA-65 signingPublicKey")) {
+            missingSigningKey = true;
+          }
           /* wrong key or failed auth: try next peer */
         }
       }
       if (!anyPeerForId) missing = true;
     }
-    if (missing && allowBuffer) this.addPending({ kind: "sk", ...this.packetRec(meta) });
+    if ((missing || missingSigningKey) && allowBuffer) this.addPending({ kind: "sk", ...this.packetRec(meta) });
     return { matched: true, messages: [] };
   }
 
@@ -697,12 +734,47 @@ export class GroupEngine {
     return { results, txHashes };
   }
 
+
+  /** v0.89: answer a sender-key request with the full share carrying the ML-DSA-65 key. */
+  private async replyToSenderKeyRequest(
+    pg: PrivateGroupPayload,
+    from: string,
+    transport: "direct" | "sealed",
+  ): Promise<void> {
+    const req = pg as unknown as { groupId?: string; epoch?: number; requestedAt?: number; missingSenderKeyIdHex?: string };
+    const gid = normGroupId(String(req.groupId ?? ""));
+    const cur = this.groups[gid];
+    if (!cur || cur.left || !this.isMember(cur, this.me)) return;
+    if (!from || from === this.me || !this.isMember(cur, from)) return;
+    const ep = Number(req.epoch);
+    if (!Number.isInteger(ep) || ep < 1 || ep !== Number(cur.epoch)) return;
+    const now = Date.now();
+    const requestedAt = Number(req.requestedAt);
+    if (Number.isFinite(requestedAt) && requestedAt > 0 && now - requestedAt > SENDER_KEY_REQUEST_MAX_AGE_MS) return;
+    const bucket = this.buckets[this.bucketKey(cur.groupId, ep)];
+    const ownId = bucket?.own?.senderKeyIdHex ? lc(String(bucket.own.senderKeyIdHex)) : "";
+    if (!ownId) return;
+    const missing = typeof req.missingSenderKeyIdHex === "string" ? lc(req.missingSenderKeyIdHex.trim()) : "";
+    if (missing && missing !== ownId) return;
+    const rlKey = gid + ":" + ep + ":" + from;
+    const last = inboundSkAutoReplyLastSentAt.get(rlKey);
+    if (last !== undefined && now - last < SENDER_KEY_SELF_HEAL_COOLDOWN_MS) return;
+    inboundSkAutoReplyLastSentAt.set(rlKey, now);
+    try {
+      await this.distributeOwnKey(cur, [from], transport === "direct" ? "direct" : "sealed", {
+        includeSigningPublicKey: true,
+      });
+    } catch {
+      /* best effort */
+    }
+  }
+
   /** Distribute our current Sender Key to the given members over 1:1 PQ DMs. */
   private async distributeOwnKey(
     g: SerializedAgentGroup,
     recipients: string[],
     mode: "direct" | "sealed",
-    opts?: { credits?: SendGroupMessageOptions["credits"] },
+    opts?: { credits?: SendGroupMessageOptions["credits"]; includeSigningPublicKey?: boolean },
   ): Promise<GroupRecipientResult[]> {
     if (recipients.length === 0) return [];
     const own = this.getOrCreateOwn(g);
@@ -715,7 +787,12 @@ export class GroupEngine {
       recipients,
       (to) => ({
         type: "private_group_sender_key",
-        ...exportSenderKeyDistribution(deserializeSenderKeyState(bucket.own!), fromHex(bucket.epochTopicKeyHex), macs.get(to)),
+        ...exportSenderKeyDistribution(
+          deserializeSenderKeyState(bucket.own!),
+          fromHex(bucket.epochTopicKeyHex),
+          macs.get(to),
+          opts?.includeSigningPublicKey ? { includeSigningPublicKey: true } : undefined,
+        ),
       }),
       mode,
       opts,
@@ -876,6 +953,29 @@ export class GroupEngine {
       ...(allMacs ? { recipientMacKeys: macKeys } : {}),
     });
     own.bucket.own = serializeSenderKeyState(state);
+    // v0.89: a CSK1 fallback is verified with ML-DSA-65, so first send every other
+    // member the full legacy-format share (once per member per senderKeyId).
+    if (enc.format === "CSK1" && recipients.length > 0) {
+      const ownId = lc(String(own.bucket.own?.senderKeyIdHex ?? ""));
+      const fullKeyTag = gid + ":" + g.epoch + ":" + ownId;
+      let fullSent = fullSigningKeyShareSent.get(fullKeyTag);
+      if (!fullSent) {
+        fullSent = new Set<string>();
+        fullSigningKeyShareSent.set(fullKeyTag, fullSent);
+      }
+      const needFull = recipients.filter((r) => !fullSent!.has(r));
+      if (needFull.length > 0) {
+        try {
+          const fullRes = await this.distributeOwnKey(g, needFull, mode, {
+            credits: opts?.credits,
+            includeSigningPublicKey: true,
+          });
+          for (const r of fullRes) if (r.status === "sent") fullSent.add(lc(r.address));
+        } catch {
+          /* best effort — receivers self-heal with a sender-key request */
+        }
+      }
+    }
     const payloadHex = hx(toHex(enc.packet));
     const topicTag = hx(own.bucket.topicTagHex);
 
