@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.84",
+  "latest": "v0.85",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.85",
+      "buildSha": "v0.85-20261226",
+      "deployedAtUtc": "2026-12-26T13:35:19Z",
+      "workerVersion": 99,
+      "bundleSha256": "333b25d8f4b85b9a62cf493eb9f2d5242786454669834cd2d770e90d4bc4e6b5",
+      "buildManifestSha256": "82604af1c7c29361eb5680228d39fa14ebdffe1ec8d3237b8cfde43389f927a9",
+      "headersSha256": "77e8d7be33a9fd7a424586976a132ebaadb9feeb3f70063b6cdb356b730829f2",
+      "cspSha256": "60de67b1025c56ded2ee1c0c831c138c5f0f5dded10959609456d57c7957efb8",
+      "swJsSha256": "a4b18086824ed7c7b2d5732f8f447b9545bfa69425d370a364e920406aa561ac",
+      "indexHtmlSha256": "6ba9e63606298d9d76a8d6e7fbb622957a42f7264f2277166c242f2d703c1070",
+      "appHtmlSha256": "2d99371418b37c50be8c724054b803a975d60a4ecc84ec8054d0dabae15a4dc9",
+      "agentsHtmlSha256": "a2e7032f058965e3b9f1b16be5e2300de14ee38016a7fddd4b2d1674f3683cfa",
+      "summary": "Maximum PQ call key fix: call offers also sealed to the contact's X-Wing-768 key so a device that lost its alg 4 secret (e.g. after key rotation) still rings; one-tap Fix keys button on the incoming call-error banner revokes stale on-chain keys and republishes local keys; rotateDeviceKey now keeps a fresh Maximum PQ key; /*.js served as application/javascript; charset=utf-8 without duplicate /call-crypto-worker.js Content-Type (approved by Alex)"
+    },
     {
       "version": "v0.84",
       "buildSha": "v0.84-20261226",

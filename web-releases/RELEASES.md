@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.85 | v0.85-20261226 | 2026-12-26T13:35:19Z | 99 | `333b25d8f4b85b9a62cf493eb9f2d5242786454669834cd2d770e90d4bc4e6b5` | `82604af1c7c29361eb5680228d39fa14ebdffe1ec8d3237b8cfde43389f927a9` | `77e8d7be33a9fd7a424586976a132ebaadb9feeb3f70063b6cdb356b730829f2` |
 | v0.84 | v0.84-20261226 | 2026-12-26T13:05:33Z | 98 | `870257df4cf3324892ceb6ca89ac8f5bcb309c51576f0e6054a9ca8276456bfe` | `9f78a5972c0a425ac430ef946568024eeb7a93f8379bea9905b586602e346fba` | `db523dd816b84e7f77d5e91266e994f2903804638504aa6e0ce31fa49c5d62e6` |
 | v0.83 | v0.83-20261226 | 2026-12-26T11:38:14Z | 96 | `2eecba08b9b2d3c7d9c8193c32ff8f7ffc223e266fc0f85399a71679986a25ed` | `5b4b437abf6289bbb6b412291b4e42924298556d0836239f95545be0e5ae0b95` | `c23992c41dd749a0fb67215d847635e510acabcc1d873b10bfe1c5ebf60e1955` |
 | v0.82 | v0.82-20261226 | 2026-12-26T10:49:12Z | 95 | `e36237bda4fb2931bb1ce75ae3aa90a187ea421744dd6ad7c8ce50f80a170d20` | `0b050bb46911d23f14917976fb73a25fdee6703c4014f3e43b6fb393834dbc23` | `68fac5fd005bd94c9fde965b0893fa335adacc2875061b09423e475ff7fcbc91` |
@@ -44,6 +45,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.85 | `60de67b1025c56ded2ee1c0c831c138c5f0f5dded10959609456d57c7957efb8` | `6ba9e63606298d9d76a8d6e7fbb622957a42f7264f2277166c242f2d703c1070` | `2d99371418b37c50be8c724054b803a975d60a4ecc84ec8054d0dabae15a4dc9` | `a2e7032f058965e3b9f1b16be5e2300de14ee38016a7fddd4b2d1674f3683cfa` | `a4b18086824ed7c7b2d5732f8f447b9545bfa69425d370a364e920406aa561ac` |
 | v0.84 | `ed3e96a69617318e660cec61cc41738bc4cacd9e863408c4e4d1bb7eb32530ca` | `c93e50c49bacea96d01cf5a2b33c6ef031edc0bf534fdf999f6218fd9de457e5` | `66e8f74dd24d1f273580a8ae518c7165bc770a7b1aad560da64f7e1b6a8ff4e7` | `3fe65203526c05aed34a69168bc68501791cb72b6f8a439793f92a0f4ac4a8ef` | `016f176582aab27ed48bd7660c86e8929feaaa9a010a4545358e6453b4b6718c` |
 | v0.83 | `2ca5171677f7dc7ba3e546bb7bf0c348b2414f2af39861ecbc0f566c71afeb42` | `2c7ed5b09bdf94762eee6738239df7d0301905baa8f9b220083133db36624fab` | `ea94cdcf488dc85fd2088febfcb2c82fb0910fd85275a891c0a5f95316295726` | `d58f8362165470bb99203113eb2edfc9513b36539b16daa8a3f783369470992c` | `1b9faa1614b98177dcfc8203d64e499345a8e44a290fb0fecdfa0268c191f39e` |
 | v0.82 | `c2d600fc5692bdf8e205a05d784c78065aca1af43146ee23c760bdf74fc5a403` | `8a8b964d0a9652c6d4fb64828115a92840e48d18ce3f04e1d318f171d796fdd6` | `db04856ea719d713ae8e2df356156f6e64bfef2709a5a0b73b795017a8ecd330` | `3f8abec0b54fe5e8f0e786e8c6b6d61bb75f3e08126db8a9328fa0cb32a5f254` | `112b5bfe59e58636040f07d06a529ed6a5d5a42850a93d762cc8cd346463bc42` |
@@ -73,6 +75,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.85** — Maximum PQ call key fix: call offers also sealed to the contact's X-Wing-768 key so a device that lost its alg 4 secret (e.g. after key rotation) still rings; one-tap Fix keys button on the incoming call-error banner revokes stale on-chain keys and republishes local keys; rotateDeviceKey now keeps a fresh Maximum PQ key; /*.js served as application/javascript; charset=utf-8 without duplicate /call-crypto-worker.js Content-Type (approved by Alex)
 - **v0.84** — Call offers now encrypt to the contact's newest active PQ key (fixes silent no-ring when older keyIds remain active, e.g. calls to Alex); dismissible incoming call-error notice when an offer can't be opened (key mismatch, signature failure, expired, signaling interrupted)
 - **v0.83** — Sync hardening (5 upgrades: persisted pending sender-key packets, unlock KeyRegistry health check, post-update sync check, per-member Group Info sync status, low-gas <0.000015 ETH banner) + end-to-end optional SLH-DSA agent delegation certificates & badges
 - **v0.82** — 1:1 PQ-E2EE voice calls (X-Wing + SFrame AES-256-GCM, Pi relayer signaling, Cloudflare TURN)
