@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.90",
+  "latest": "v0.91",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.91",
+      "buildSha": "v0.91-20261226",
+      "deployedAtUtc": "2026-12-26T18:41:36Z",
+      "workerVersion": 107,
+      "bundleSha256": "3e3b8a2a5575616ff8f799fe9fa6bf4540a700a9912a1ae4ffe1091275fefa80",
+      "buildManifestSha256": "f2e72ac0885228edbe59dc2f784c9200cc1ed0bb5d7f8d9587673f4a8f4cbb67",
+      "headersSha256": "d7ff3281bc734cbbf480731b19c55c86c89353ccf513b85748fe2e9de1520bb4",
+      "cspSha256": "b12ccc62d7816721d8d9f00221760441d9374fc382032575dd4950222d14ca8b",
+      "swJsSha256": "3447b739d4d233b97f2ec7b51750a958d5f448eaa558fddf1d81b4a0100fd3e5",
+      "indexHtmlSha256": "4427a2247ba41cdc489bd031e213b836dc07e9c27ef2f25f64b79d0dece58a11",
+      "appHtmlSha256": "33b1e539d5f790c6539c7f04f42f56945e3475cefc601d6b61594df914369c88",
+      "agentsHtmlSha256": "e740b7037401512d3e53c1e0c0217b85c3dba437d87ab290a113086bedc87366",
+      "summary": "Homepage polish: Protocol + SDK framed as the communications infrastructure with Messenger as the flagship app; 2-agents + 1-human private-group preview; Enterprise & autonomous agents section; agent quickstart; deeper technical sections in collapsible details; sw cache clasket-shell-v45; minVersion v0.89"
+    },
     {
       "version": "v0.90",
       "buildSha": "v0.90-20261226",
