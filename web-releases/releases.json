@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.94",
+  "latest": "v0.96",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.96",
+      "buildSha": "v0.96-20261227",
+      "deployedAtUtc": "2026-12-27T00:36:15Z",
+      "workerVersion": 111,
+      "bundleSha256": "1284676abab6a273e11c94ae88ed12b883bbca6324dd803da29ace4370f64fa2",
+      "buildManifestSha256": "1e5e1bfe3130c061292ab1e8e3e3458e5ba071574d42f29b72952bc861a241c4",
+      "headersSha256": "daf3b1c41d17dd1c234884dd15e961df9fb9bdbf5471348137eb82614dfa8fcb",
+      "cspSha256": "b794b588d89a26b940f17ac9d640e00a8bd69eb97147413873284d8c7c265d54",
+      "swJsSha256": "aece6eaf1ebf651da3be1918fe77cc001faea1d304b3187451f20c7a945688ab",
+      "indexHtmlSha256": "6713c94721e00a147409405888dc6b2cf3101d14be932df55bfdddf2f88400b5",
+      "appHtmlSha256": "67bab1b9b7149f392b31c923534d33a0f67bbae02b1d7c832f3884b5c9647185",
+      "agentsHtmlSha256": "71316fe474f8878f92ef35c085086ada6be32f3ed55dd4e6823951896f7deede",
+      "summary": "PQ video Phase A + Phase C: fail-closed 1:1 PQ video, video key rotation, honest PQ video indicator, and 3-4 person mesh group video. Approved by Alex."
+    },
     {
       "version": "v0.94",
       "buildSha": "v0.94-20261226",
