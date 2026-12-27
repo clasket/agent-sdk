@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.97",
+  "latest": "v0.98",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.98",
+      "buildSha": "v0.98-20261227",
+      "deployedAtUtc": "2026-12-27T11:21:05Z",
+      "workerVersion": 113,
+      "bundleSha256": "6e3a0791b2310c76d2d2819a17330728e5df58280144cca6813ffc14738f44ac",
+      "buildManifestSha256": "8cd02d18945af6c76a6ff1e182743d727b5e88906a6fe684e754787f5d3b9241",
+      "headersSha256": "6605be40492d81ccb4d8f5a97665eb1fd361aaf8e3a9f5058d5ec1453c69fb15",
+      "cspSha256": "5a311180fa9f6ee74eb3eadaddd4f3a855ecdd20257ca0428eed2233df44bd75",
+      "swJsSha256": "577d60fdffbf72434943cb5cd9af89faca038cb969f6e800698ffb7568b6c393",
+      "indexHtmlSha256": "3b06d8a636d096005b4c4e57fdf619dda61d0dff06102b30e163d6028b54002f",
+      "appHtmlSha256": "6505878ecc55177f840e196ac543697a9a9c8398f8e288e1c1ee941ebbd9ada0",
+      "agentsHtmlSha256": "3657ebe10b4b2248ba5c227dece3be9b0a115cdc05c8b25efe2df11ee00c3958",
+      "summary": "Fixes scrambled call audio (Safari audio decrypt transform was attached twice), starts video only after the call connects and tells the callee it is a video call, mutes remote video for iOS autoplay, supports AVCC H.264 frames, and adds a collapsed in-call Stats line with frame counters. Approved by Alex."
+    },
     {
       "version": "v0.97",
       "buildSha": "v0.97-20261227",
