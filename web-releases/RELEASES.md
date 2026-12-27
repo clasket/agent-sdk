@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.97 | v0.97-20261227 | 2026-12-27T10:26:51Z | 112 | `6af6c13ef03f2dffde374700046a1320cf9ba3b14ab3f7bf6614db831a52d1ab` | `03e8b391352d8e86d0f384eaaeacfd195ebaf93e4d489b352ca91d99523c081b` | `c08e709c5d3ac9cb51f30d5aa6221674a98f20a651136eb54364270541818127` |
 | v0.96 | v0.96-20261227 | 2026-12-27T00:36:15Z | 111 | `1284676abab6a273e11c94ae88ed12b883bbca6324dd803da29ace4370f64fa2` | `1e5e1bfe3130c061292ab1e8e3e3458e5ba071574d42f29b72952bc861a241c4` | `daf3b1c41d17dd1c234884dd15e961df9fb9bdbf5471348137eb82614dfa8fcb` |
 | v0.94 | v0.94-20261226 | 2026-12-26T22:52:13Z | 110 | `ef7e5347437f682b1e362a6c670f1d3af7d7b58b8bf6654858e08a478df8cf8f` | `93dacf2ff5fdefa13376f509e4944bc5b4b1a71b921753ecc9b568941ed73fe5` | `95c05ed925426631023f64e5c7cd0c9515a4517d9c94911ba798fcfe3959e21f` |
 | v0.93 | v0.93-20261226 | 2026-12-26T21:54:00Z | 109 | `b27690c289e3f223c8ffc3bade016fd3089f5dd9e11529a8846165c1dc99f7bf` | `53075ba3d58973b0c52d8eb038a7e3ea3978e2fcbf7596fce45e8c2cdcb91f88` | `1e5185efb5b0d95173f0c50ea685dc7648428b68260de07273706b02233dc2a6` |
@@ -55,6 +56,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.97 | `ca35bcdb36ec956349047f078d4ebac20ec7886a11d89abef580792b9d9be7df` | `96020d6a1f7959c234d7ab88c80f0ae54da73c89260e59f789d0cdfbe35ede6e` | `8e8f9ff52df294e153cb93b4a7546a0202ce3ac7ad076656546acd0edd65b0c6` | `6998ad8dd23eb043880c01e0c15664c9ce250ecf1c069107f67dafc8dd65aab8` | `03e4e9633553bc4e8753fd696e50bbb67e4b28e66e6e77d59d512bb5ae73b275` |
 | v0.96 | `b794b588d89a26b940f17ac9d640e00a8bd69eb97147413873284d8c7c265d54` | `6713c94721e00a147409405888dc6b2cf3101d14be932df55bfdddf2f88400b5` | `67bab1b9b7149f392b31c923534d33a0f67bbae02b1d7c832f3884b5c9647185` | `71316fe474f8878f92ef35c085086ada6be32f3ed55dd4e6823951896f7deede` | `aece6eaf1ebf651da3be1918fe77cc001faea1d304b3187451f20c7a945688ab` |
 | v0.94 | `3024329d941fe924743ee1eed77426b77f2e29b59b431473b7e4bb423d0ad478` | `15e46091d9ebeec300d90ac830956506a09d75ab878ed8b5154696d98792e142` | `57c1ecceb166161ce1084f50c9f4183732b6789de1e79253593b4f86607be4c3` | `62b6926fc4218aea3235c72a7e0f05969321d4a86503dce3ccc1dd56aee7f40a` | `02dc8f75f73a21c17698030fd532519148ad970f4e940a47ec351381f2e9d86f` |
 | v0.93 | `ed6a79c530b46167fdde30d020fc42f6b4cf5153e73879ec5aaafbc140c4b2d2` | `580df05e1d2da0043a4206f204afd3b930d71a61ac77c2b53ce0d6c93d9c75fe` | `a1bd01075ba744f049dba5fe1c6c000cdaedc2f0080561fd0ed1050b9123c230` | `dceb2affd229e515889b4de6f46ceb0fa163c7e9924a67c319a58cd30b88fdfd` | `748d242eaedb7db7d5713307dcb4d2b72b702a89b1b0272b306db13ddb0d7b67` |
@@ -95,6 +97,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.97** — v0.97: fix call signalling HTTP 413 (videoPq bound by compact HMAC instead of a second SLH-DSA signature), add Video call buttons to DM and group chat headers, SAS word list completed to 256 words
 - **v0.96** — PQ video Phase A + Phase C: fail-closed 1:1 PQ video, video key rotation, honest PQ video indicator, and 3-4 person mesh group video. Approved by Alex.
 - **v0.94** — Unified line-icon UI pass: replaced mixed button emoji and symbols on the composer bar, chat header, and bottom tabs with one consistent line-icon set, keeping emoji for messages and reactions.
 - **v0.93** — Voice call fix: tuneOpusSdp no longer inserts a blank line before a=ptime:20, so browsers accept the audio SDP offer and answer. Homepage unchanged.

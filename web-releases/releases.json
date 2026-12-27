@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.96",
+  "latest": "v0.97",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.97",
+      "buildSha": "v0.97-20261227",
+      "deployedAtUtc": "2026-12-27T10:26:51Z",
+      "workerVersion": 112,
+      "bundleSha256": "6af6c13ef03f2dffde374700046a1320cf9ba3b14ab3f7bf6614db831a52d1ab",
+      "buildManifestSha256": "03e8b391352d8e86d0f384eaaeacfd195ebaf93e4d489b352ca91d99523c081b",
+      "headersSha256": "c08e709c5d3ac9cb51f30d5aa6221674a98f20a651136eb54364270541818127",
+      "cspSha256": "ca35bcdb36ec956349047f078d4ebac20ec7886a11d89abef580792b9d9be7df",
+      "swJsSha256": "03e4e9633553bc4e8753fd696e50bbb67e4b28e66e6e77d59d512bb5ae73b275",
+      "indexHtmlSha256": "96020d6a1f7959c234d7ab88c80f0ae54da73c89260e59f789d0cdfbe35ede6e",
+      "appHtmlSha256": "8e8f9ff52df294e153cb93b4a7546a0202ce3ac7ad076656546acd0edd65b0c6",
+      "agentsHtmlSha256": "6998ad8dd23eb043880c01e0c15664c9ce250ecf1c069107f67dafc8dd65aab8",
+      "summary": "v0.97: fix call signalling HTTP 413 (videoPq bound by compact HMAC instead of a second SLH-DSA signature), add Video call buttons to DM and group chat headers, SAS word list completed to 256 words"
+    },
     {
       "version": "v0.96",
       "buildSha": "v0.96-20261227",
