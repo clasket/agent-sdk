@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.101 | v0.101-20261227 | 2026-12-27T15:43:41Z | 117 | `630f8069e6bee43892c341d1952f6b3e27748e2318b934fc9331b8c2d7677c24` | `85b5ef83e70465c432100cfd40152df93d1efc813153c8268c537006bf52f6ea` | `388b7e451e56dc391d3b4b8261a9943a31b8ad38703b5e42c57383801f59a0d2` |
 | v0.100 | v0.100-20261227 | 2026-12-27T12:25:35Z | 116 | `53e17df3c80088f47b7f5b6699f8598f811bbe9e1c22b8f371755febb515c996` | `345a82adc76d62ef8bc6955c8456339ecac3692dffa76a248133b101847f289c` | `b10185383ab16f22ec83a57f0859f40b2aa6da08e6632fcf93cc2df44516ecad` |
 | v0.99 | v0.99-20261227 | 2026-12-27T12:04:30Z | 115 | `3c9b5cf8936c4c12b1f56cbef6aed52c966cd1807dd4887407dbc5fcca087360` | `d10d0b78d0fa20d857d1894b9307f20af045515971ae53b3e97e57f7fa2e84f7` | `8fb90a2c4bcceecc8ad90527584677f619dcb86649f5d0761a8b0f91ba28001f` |
 | v0.98 | v0.98-20261227 | 2026-12-27T11:21:05Z | 113 | `6e3a0791b2310c76d2d2819a17330728e5df58280144cca6813ffc14738f44ac` | `8cd02d18945af6c76a6ff1e182743d727b5e88906a6fe684e754787f5d3b9241` | `6605be40492d81ccb4d8f5a97665eb1fd361aaf8e3a9f5058d5ec1453c69fb15` |
@@ -59,6 +60,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.101 | `0079a25f0bcdad529fdb9c3b15ec9e3768849b7ecef99b46c7209077c3015a7e` | `a087e4027eac0902c9e4a202e6cb4ae98ba4b0ff62ab1e26e35aa81503c98ff6` | `7a52e40b744718e16f9700e783d4202e6a0819fbe9c8098b3a5e998bc5495b88` | `16694f6f34feeaa7330a0b0ba5b7dee66b1bed8ea4f35f76626b9760b92ab380` | `ce0e0c3e3aff5d408bd05126eea917e17783f323c43067b1fee87d3160bcdee8` |
 | v0.100 | `cc17a91f93400f8147a0b1ef37112048076f6db49c2baed1ad12389b1663b3b2` | `0a9a6fa08f5a0dac6755bbb7e42475323e834880e501d1195e15826d049ea049` | `16863468d474cf962ad8cdb8a957fd0ed768b112a9c3222f1f4f502ffeebf24d` | `c0d607360f0139817fdd7dc64cb5fd517ae79944a13e6f353a3f3fd21f9048f0` | `a3d09cc6bf48a785020501370339921fca0a3523b6f19e772298885e62371f4f` |
 | v0.99 | `ff076899d2e9f7b9b266770fbcb00a4e6b6744eb807b9625b55f8680dce30d58` | `b3966e724b14ade234da8b640d9209afe4a921755211c407ccff77cfa786e9b3` | `a7d23fab520ab92f22841fd761021f469794dfee36635725fe961accb191b378` | `b889022ab2da75816f9777938c396515aa6e98e543aaa8426ad054727628e7c1` | `1dae4fba123f6c1dd3530ab8e73751910baaf2ce84148912b2a8f60aa3ac5773` |
 | v0.98 | `5a311180fa9f6ee74eb3eadaddd4f3a855ecdd20257ca0428eed2233df44bd75` | `3b06d8a636d096005b4c4e57fdf619dda61d0dff06102b30e163d6028b54002f` | `6505878ecc55177f840e196ac543697a9a9c8398f8e288e1c1ee941ebbd9ada0` | `3657ebe10b4b2248ba5c227dece3be9b0a115cdc05c8b25efe2df11ee00c3958` | `577d60fdffbf72434943cb5cd9af89faca038cb969f6e800698ffb7568b6c393` |
@@ -103,6 +105,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.101** — Update website title, headline, and group-call copy to include video calls
 - **v0.100** — Chat-list swipe-right-and-hold peek and simplified mobile chat header
 - **v0.99** — Initial video offer/answer with replaceTrack (no renegotiation glare), compact video SDP under relayer cap, serialized signalling with visible retry, portrait video stage and wrapping controls, Stats shows pc/ICE/signalling state
 - **v0.98** — Fixes scrambled call audio (Safari audio decrypt transform was attached twice), starts video only after the call connects and tells the callee it is a video call, mutes remote video for iOS autoplay, supports AVCC H.264 frames, and adds a collapsed in-call Stats line with frame counters. Approved by Alex.
