@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.101",
+  "latest": "v0.102",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.102",
+      "buildSha": "v0.102-20261227",
+      "deployedAtUtc": "2026-12-27T23:38:29Z",
+      "workerVersion": 118,
+      "bundleSha256": "0dfca1ca38681f5f760fa6fa47e18227e11dfc9e9c275b3ff87812e97019e805",
+      "buildManifestSha256": "1b2898b46b44137988e71385c746f6bc0a17422aa9acd906596f5a7b9fbf3556",
+      "headersSha256": "b86ce620ccb7e4ad6128f184e872e6ec336f525aadb757a0c50d4e55dfd9bfd0",
+      "cspSha256": "33be7a36bf5175083e9a3ffdbe94fd7e65cbedde2c9ec4a15eedff32c546b5d7",
+      "swJsSha256": "f0480124099f4d5790c71c388e9e20ce8ecd78a87914064e34408a47bfa8234b",
+      "indexHtmlSha256": "fe33d0fa621898a0e656fde6559473082b1656a04e52a5974235646774015b2b",
+      "appHtmlSha256": "002eb9284ea77c3d7ad4e7333b56a14c80aebea8b8bf15b4cdfdf2c2fb76d6ca",
+      "agentsHtmlSha256": "68546d71103733c5aa90ebffdd71cbe4676511b06e9619da8658b4aac61f297f",
+      "summary": "Blockscout explorer links for MegaETH and Apple-style swipe-left-and-hold to reveal exact message date and time"
+    },
     {
       "version": "v0.101",
       "buildSha": "v0.101-20261227",
