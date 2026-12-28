@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.104",
+  "latest": "v0.105",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.105",
+      "buildSha": "v0.105-20261228",
+      "deployedAtUtc": "2026-12-28T15:30:32Z",
+      "workerVersion": 121,
+      "bundleSha256": "3c6875eb43838ba834df447772db20e9035c3443b256d182bef1c36a46f62335",
+      "buildManifestSha256": "2f14f1266a90fd37eebc99312199b8ce4e400d4a44d0b0e37db0723f8c98ad95",
+      "headersSha256": "801e149f29123dc162ac960a503f4bfdd6274707b6b292da06bbd6e0330294e7",
+      "cspSha256": "f8f7c2a528974cb5639d0dfca0a30e745091cdc95c96268cf231b53ada8d2000",
+      "swJsSha256": "caae46116417d625b8c1e59070deb636b008262ae563c65997242f81b15cf741",
+      "indexHtmlSha256": "bf98246ce75c57611116df1c3dfdeeb23fd670a7b2c2edfd7b50ae27d9eab8e2",
+      "appHtmlSha256": "9396c9ca73eff34f35a13452dc2256b01e070a0920d3b587aea7fc2d85eb9326",
+      "agentsHtmlSha256": "71744d2a61bfec4c67fe24b44c8f0be630ccaedd0806655d75a2236721a6afce",
+      "summary": "Hotfix for v0.104: the inline Next.js flight scripts are rejoined with semicolons and newlines instead of no separator, which had caused a syntax error that stopped the page hydrating; the post-build step now merges them itself and fails the build if any inline script has a JavaScript syntax error; service worker cache bumped to clasket-shell-v59 (reported by Alex)"
+    },
     {
       "version": "v0.104",
       "buildSha": "v0.104-20261228",
