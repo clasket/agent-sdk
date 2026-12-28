@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.103 | v0.103-20261227 | 2026-12-28T00:02:41Z | 119 | `ba11bce9cdbdfe8eb0a445591d8478cd3d9009ab060b5401471f1c3d691f6cac` | `b9492ae6c228430cad8cb374ba3955bb41aab822008bb3d270b372a2f6dc12ef` | `46017ffb41b22c25a18ac812ba6f08f7b8e6729a0045b52674183c75dfb75888` |
 | v0.102 | v0.102-20261227 | 2026-12-27T23:38:29Z | 118 | `0dfca1ca38681f5f760fa6fa47e18227e11dfc9e9c275b3ff87812e97019e805` | `1b2898b46b44137988e71385c746f6bc0a17422aa9acd906596f5a7b9fbf3556` | `b86ce620ccb7e4ad6128f184e872e6ec336f525aadb757a0c50d4e55dfd9bfd0` |
 | v0.101 | v0.101-20261227 | 2026-12-27T15:43:41Z | 117 | `630f8069e6bee43892c341d1952f6b3e27748e2318b934fc9331b8c2d7677c24` | `85b5ef83e70465c432100cfd40152df93d1efc813153c8268c537006bf52f6ea` | `388b7e451e56dc391d3b4b8261a9943a31b8ad38703b5e42c57383801f59a0d2` |
 | v0.100 | v0.100-20261227 | 2026-12-27T12:25:35Z | 116 | `53e17df3c80088f47b7f5b6699f8598f811bbe9e1c22b8f371755febb515c996` | `345a82adc76d62ef8bc6955c8456339ecac3692dffa76a248133b101847f289c` | `b10185383ab16f22ec83a57f0859f40b2aa6da08e6632fcf93cc2df44516ecad` |
@@ -61,6 +62,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.103 | `080ec044683c63da9117ec4784a08b4bf1b2a5247974e4988f466cba88670674` | `4014556096b83db71f2b4dea10b8ac79d72f5b98b432f7c52492604c99b07e44` | `2ee7d579db50e32293699395ebe0879075813ce759b01e077cad078814624627` | `4298ff958230647259a1d768643691e50404ac15b90d1c0c38855a220937a60b` | `b7d86f51d991c8b0727db81bc557f4c30cb7aeaad06aef104e2c1a0000968060` |
 | v0.102 | `33be7a36bf5175083e9a3ffdbe94fd7e65cbedde2c9ec4a15eedff32c546b5d7` | `fe33d0fa621898a0e656fde6559473082b1656a04e52a5974235646774015b2b` | `002eb9284ea77c3d7ad4e7333b56a14c80aebea8b8bf15b4cdfdf2c2fb76d6ca` | `68546d71103733c5aa90ebffdd71cbe4676511b06e9619da8658b4aac61f297f` | `f0480124099f4d5790c71c388e9e20ce8ecd78a87914064e34408a47bfa8234b` |
 | v0.101 | `0079a25f0bcdad529fdb9c3b15ec9e3768849b7ecef99b46c7209077c3015a7e` | `a087e4027eac0902c9e4a202e6cb4ae98ba4b0ff62ab1e26e35aa81503c98ff6` | `7a52e40b744718e16f9700e783d4202e6a0819fbe9c8098b3a5e998bc5495b88` | `16694f6f34feeaa7330a0b0ba5b7dee66b1bed8ea4f35f76626b9760b92ab380` | `ce0e0c3e3aff5d408bd05126eea917e17783f323c43067b1fee87d3160bcdee8` |
 | v0.100 | `cc17a91f93400f8147a0b1ef37112048076f6db49c2baed1ad12389b1663b3b2` | `0a9a6fa08f5a0dac6755bbb7e42475323e834880e501d1195e15826d049ea049` | `16863468d474cf962ad8cdb8a957fd0ed768b112a9c3222f1f4f502ffeebf24d` | `c0d607360f0139817fdd7dc64cb5fd517ae79944a13e6f353a3f3fd21f9048f0` | `a3d09cc6bf48a785020501370339921fca0a3523b6f19e772298885e62371f4f` |
@@ -107,6 +109,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.103** — iOS Home Screen fix for swipe-left-and-hold message timestamps (native touch events) and a Clear button to dismiss stuck legacy undecryptable-message Resync banners
 - **v0.102** — Blockscout explorer links for MegaETH and Apple-style swipe-left-and-hold to reveal exact message date and time
 - **v0.101** — Update website title, headline, and group-call copy to include video calls
 - **v0.100** — Chat-list swipe-right-and-hold peek and simplified mobile chat header

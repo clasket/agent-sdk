@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.102",
+  "latest": "v0.103",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.103",
+      "buildSha": "v0.103-20261227",
+      "deployedAtUtc": "2026-12-28T00:02:41Z",
+      "workerVersion": 119,
+      "bundleSha256": "ba11bce9cdbdfe8eb0a445591d8478cd3d9009ab060b5401471f1c3d691f6cac",
+      "buildManifestSha256": "b9492ae6c228430cad8cb374ba3955bb41aab822008bb3d270b372a2f6dc12ef",
+      "headersSha256": "46017ffb41b22c25a18ac812ba6f08f7b8e6729a0045b52674183c75dfb75888",
+      "cspSha256": "080ec044683c63da9117ec4784a08b4bf1b2a5247974e4988f466cba88670674",
+      "swJsSha256": "b7d86f51d991c8b0727db81bc557f4c30cb7aeaad06aef104e2c1a0000968060",
+      "indexHtmlSha256": "4014556096b83db71f2b4dea10b8ac79d72f5b98b432f7c52492604c99b07e44",
+      "appHtmlSha256": "2ee7d579db50e32293699395ebe0879075813ce759b01e077cad078814624627",
+      "agentsHtmlSha256": "4298ff958230647259a1d768643691e50404ac15b90d1c0c38855a220937a60b",
+      "summary": "iOS Home Screen fix for swipe-left-and-hold message timestamps (native touch events) and a Clear button to dismiss stuck legacy undecryptable-message Resync banners"
+    },
     {
       "version": "v0.102",
       "buildSha": "v0.102-20261227",
