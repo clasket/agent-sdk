@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.105",
+  "latest": "v0.106",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.106",
+      "buildSha": "v0.106-20261228",
+      "deployedAtUtc": "2026-12-28T20:30:00Z",
+      "workerVersion": 122,
+      "bundleSha256": "15edfb72414ffd388bd7abbadcb6bc363036c48853ccda0259dac42890676a4f",
+      "buildManifestSha256": "5c256e21a85eff6f9811adac50824fe960619c1ce4199be47950212fbee26da2",
+      "headersSha256": "0642ea84e815065e0f5c2f300bf76c412f77f87cc4b1beb045136991aced819c",
+      "cspSha256": "e55c962029e855fd5907dbd3581b6dc96c2ae81663e7c98098dc6c2c195458d4",
+      "swJsSha256": "6474b995c85eba701fce0ad677f9e1c546e56d428cfc9e10a96fad3c02eb8c6b",
+      "indexHtmlSha256": "d0efe2de115414c22a6f1c7ee659011be2508929066b832727997a6634964ee9",
+      "appHtmlSha256": "462c16e92c7eab7bd97269301243f9a0e921165a23e921e7e44450e3471bbc35",
+      "agentsHtmlSha256": "92417fa4d94982c828bf9880bb81a25ab797d2bfae12902374ee0c44a72b6da7",
+      "summary": "Default production relayer URL to https://relayer.clasket.com so outgoing and incoming voice/video calls work without manual relayer setup"
+    },
     {
       "version": "v0.105",
       "buildSha": "v0.105-20261228",
