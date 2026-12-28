@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.103",
+  "latest": "v0.104",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.104",
+      "buildSha": "v0.104-20261228",
+      "deployedAtUtc": "2026-12-28T14:26:37Z",
+      "workerVersion": 120,
+      "bundleSha256": "59d7bae9f8c97b424c353183b60293d8502a33e6cd819a3aeaa24a313bee6500",
+      "buildManifestSha256": "54957e6420ff48cc157dd419835e79b85c0b4a0551dcf1d44ef87544daf007c9",
+      "headersSha256": "2f9291b8df481427e507c84e76326269e988f7215a226b7b0095ba2086d23caf",
+      "cspSha256": "de4558a029d3a8eb0df60fbb173d4c2d7b9c6737e36ad558d7a8992ea42ea785",
+      "swJsSha256": "5dbcd32b18ae83df9411cc98c5ddad25aea7db361bac7160fc28736eccdd1f74",
+      "indexHtmlSha256": "a0ad846383b281438e7ab967dc8e1e3fa03f0c61b8c2d3247b4ac74b0cde2689",
+      "appHtmlSha256": "bb36e11c684421789c08e5655699dd93e25f7d46665668d1f274c1957af7613a",
+      "agentsHtmlSha256": "2772ea590e4557d26a3456202ff5a1f06fe3ca1982372812c9cb75202be780d8",
+      "summary": "Device linking fixes: Confirm link status and errors now show inside the Link a new device sheet; the encrypted sync blob is kept separately with Copy sync blob and Download sync file (clasket-device-sync.clasket-sync.txt); Join from pairing code gains Choose sync file; pairing countdown ticks live with an expired notice and New pairing code button; pairing code lifetime extended from 2 to 5 minutes (approved by Alex)"
+    },
     {
       "version": "v0.103",
       "buildSha": "v0.103-20261227",
