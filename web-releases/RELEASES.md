@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.108 | v0.108-20261229 | 2026-12-29T12:05:25Z | 124 | `540b928e1cc804d2730d372512e8e6d234d6a4e597334ce7f6e5030ba2a144a7` | `d07a457c8dd6aa08bf3d43537c31b41d0817f339c4575d6b2e0fc6c2e86368f4` | `6d5a527ee4b2cdbbae9c1529578b175458d5051982d6a7b0b1376c4cc53308b1` |
 | v0.107 | v0.107-20261228 | 2026-12-28T21:28:54Z | 123 | `d9524df50e4b8ca37e11438190a648e24e10a2aa9066b6ad7efe160b2d71a4d3` | `d398d6ada7a2c07ab63d79ba418cd69f55def792672a670b7edb24cab1edab5d` | `4bf2064289e1c6a2682e9bacecdc6f45cc12c11d2ee5cabbbbccd8f2b1eefdc6` |
 | v0.106 | v0.106-20261228 | 2026-12-28T20:30:00Z | 122 | `15edfb72414ffd388bd7abbadcb6bc363036c48853ccda0259dac42890676a4f` | `5c256e21a85eff6f9811adac50824fe960619c1ce4199be47950212fbee26da2` | `0642ea84e815065e0f5c2f300bf76c412f77f87cc4b1beb045136991aced819c` |
 | v0.105 | v0.105-20261228 | 2026-12-28T15:30:32Z | 121 | `3c6875eb43838ba834df447772db20e9035c3443b256d182bef1c36a46f62335` | `2f14f1266a90fd37eebc99312199b8ce4e400d4a44d0b0e37db0723f8c98ad95` | `801e149f29123dc162ac960a503f4bfdd6274707b6b292da06bbd6e0330294e7` |
@@ -66,6 +67,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.108 | `e8fc1498116a2af865dbfa3256b21420a0bc61e86ed0d54b8aef1e1e164ca89b` | `14291c1a3e2a21ef8d86583151841bcb43951252397e09abc58db5bf92fd6b5b` | `c4178ad405274abbce69d223acf27bf6c81cc368964a24b7b538d7584d672880` | `024eac6f069d19ca27eb6b28d4c9cb9d6ec1e98089805a9f2c5d0b9e29ce5b10` | `c944d4d6f1b255ba6a839900f31c58b0df899915506bb340c469788d4902092e` |
 | v0.107 | `81fec81b5b656620c3da117536317f7b2a85a42087e249ab9a7bdbd35c0be238` | `40eb8c2ab5b1a30ee80a4b3f4f1df63103ccb7187764cc98974a538001d6a4e6` | `c38124e310dc9dd9a91d5928a75ad2d5e73cf25c9d8b5e288c077e1206f7f23a` | `8446be3522f7cc0d5af7439cce4fb81aa83a1418aedcfd3d4d7737e6547b7a47` | `bfa3ad0927b922fcf73f76985b74cd983b2d9a91778c9b8f216f76caafd7c43b` |
 | v0.106 | `e55c962029e855fd5907dbd3581b6dc96c2ae81663e7c98098dc6c2c195458d4` | `d0efe2de115414c22a6f1c7ee659011be2508929066b832727997a6634964ee9` | `462c16e92c7eab7bd97269301243f9a0e921165a23e921e7e44450e3471bbc35` | `92417fa4d94982c828bf9880bb81a25ab797d2bfae12902374ee0c44a72b6da7` | `6474b995c85eba701fce0ad677f9e1c546e56d428cfc9e10a96fad3c02eb8c6b` |
 | v0.105 | `f8f7c2a528974cb5639d0dfca0a30e745091cdc95c96268cf231b53ada8d2000` | `bf98246ce75c57611116df1c3dfdeeb23fd670a7b2c2edfd7b50ae27d9eab8e2` | `9396c9ca73eff34f35a13452dc2256b01e070a0920d3b587aea7fc2d85eb9326` | `71744d2a61bfec4c67fe24b44c8f0be630ccaedd0806655d75a2236721a6afce` | `caae46116417d625b8c1e59070deb636b008262ae563c65997242f81b15cf741` |
@@ -117,6 +119,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.108** — v0.108: gasless UX, bundle readers, ENS & Universal Link invites, PQ screen sharing, disappearing messages, group pins, cross-device state sync
 - **v0.107** — Fix WebKit video decrypt double-attach and pass negotiated video codec on initial video calls
 - **v0.106** — Default production relayer URL to https://relayer.clasket.com so outgoing and incoming voice/video calls work without manual relayer setup
 - **v0.105** — Hotfix for v0.104: the inline Next.js flight scripts are rejoined with semicolons and newlines instead of no separator, which had caused a syntax error that stopped the page hydrating; the post-build step now merges them itself and fails the build if any inline script has a JavaScript syntax error; service worker cache bumped to clasket-shell-v59 (reported by Alex)

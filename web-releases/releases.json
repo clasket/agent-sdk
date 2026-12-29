@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.107",
+  "latest": "v0.108",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.108",
+      "buildSha": "v0.108-20261229",
+      "deployedAtUtc": "2026-12-29T12:05:25Z",
+      "workerVersion": 124,
+      "bundleSha256": "540b928e1cc804d2730d372512e8e6d234d6a4e597334ce7f6e5030ba2a144a7",
+      "buildManifestSha256": "d07a457c8dd6aa08bf3d43537c31b41d0817f339c4575d6b2e0fc6c2e86368f4",
+      "headersSha256": "6d5a527ee4b2cdbbae9c1529578b175458d5051982d6a7b0b1376c4cc53308b1",
+      "cspSha256": "e8fc1498116a2af865dbfa3256b21420a0bc61e86ed0d54b8aef1e1e164ca89b",
+      "swJsSha256": "c944d4d6f1b255ba6a839900f31c58b0df899915506bb340c469788d4902092e",
+      "indexHtmlSha256": "14291c1a3e2a21ef8d86583151841bcb43951252397e09abc58db5bf92fd6b5b",
+      "appHtmlSha256": "c4178ad405274abbce69d223acf27bf6c81cc368964a24b7b538d7584d672880",
+      "agentsHtmlSha256": "024eac6f069d19ca27eb6b28d4c9cb9d6ec1e98089805a9f2c5d0b9e29ce5b10",
+      "summary": "v0.108: gasless UX, bundle readers, ENS & Universal Link invites, PQ screen sharing, disappearing messages, group pins, cross-device state sync"
+    },
     {
       "version": "v0.107",
       "buildSha": "v0.107-20261228",
