@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.109",
+  "latest": "v0.110",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.110",
+      "buildSha": "v0.110-20261229",
+      "deployedAtUtc": "2026-12-29T21:31:42Z",
+      "workerVersion": 126,
+      "bundleSha256": "a518cc2027df135703eb4870dffd937dc1c4bde898983bdbb25757fd91e61da3",
+      "buildManifestSha256": "2237b7a71db469821905bfd79d24c54236532bbf16c3d59562220744d31eef1b",
+      "headersSha256": "d41d42dd41111ee3e9904499c7b6ae5436484771f6970dbadf4e0d1b40b9aad9",
+      "cspSha256": "99144e1d5e6b64d28f7af4b41690ddeb92be9d3a23dfa2094b729ab96b50b5b8",
+      "swJsSha256": "e5574801884a35d2600022362a648c2fb4e47b0b516e4ba6d354a7085d19a156",
+      "indexHtmlSha256": "314c198fc309d2dc0d0f076df97284afddfa18e65410b132bb44b0996ca12ea5",
+      "appHtmlSha256": "e3359e3787fe563f58c1f380d503f36a999e79172593915fdee3b2559443a230",
+      "agentsHtmlSha256": "8bc639a2870daae92d640c8837e48dd58fdaccaee4695595b661163af81dee21",
+      "summary": "Waves 1-3 feature updates, optional Ethereum Mainnet enabled, and fixes for Web/iOS voice and video calls, including Safari AVCC H.264 video encryption. Service worker cache clasket-shell-v64."
+    },
     {
       "version": "v0.109",
       "buildSha": "v0.109-20261229",
