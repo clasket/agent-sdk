@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.108",
+  "latest": "v0.109",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.109",
+      "buildSha": "v0.109-20261229",
+      "deployedAtUtc": "2026-12-29T14:49:41Z",
+      "workerVersion": 125,
+      "bundleSha256": "0cbcbd2993e1e5598b8541d93e047561a2e89847d2f9c059ccf1de8c5c425ed7",
+      "buildManifestSha256": "4b95be2096155716c564d32b7c4aa870cea2fa18301c70c1adf859a5e360a229",
+      "headersSha256": "cace9a69942bb6683302d5646193719bd600b940c59018f27548f15934bcdaea",
+      "cspSha256": "f0e36ad9f672e84a5e04e18615641f2b4a8660229dd4f9f5002d73677f2b0985",
+      "swJsSha256": "e9bed9ff44226ec6c163550ed9430ca98a038ff4aefec85b7e6d4b1528773943",
+      "indexHtmlSha256": "70700b4d501c897c49e85c92c1904dfc4d7cb94aeadb67d4773f5d188dae7e72",
+      "appHtmlSha256": "d72ec7e27970689a69535729171dadfb520dcf7aad8c4d07e900d566db37c3d4",
+      "agentsHtmlSha256": "fd1ade111feace4aeae4cd599935289153e79e39721c1e7e000dc04dfabd6cb4",
+      "summary": "Public Costs & Message Sizes guide at /costs and a summary on the landing page at /#costs, linked from the site navigation, FAQ, footer and in-app Help and About. Covers message size buckets with indicative MegaETH costs, off-chain encrypted attachments and voice notes, and voice/video calls with no per-minute gas. Service worker cache clasket-shell-v63."
+    },
     {
       "version": "v0.108",
       "buildSha": "v0.108-20261229",
