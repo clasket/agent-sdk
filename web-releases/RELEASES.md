@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.112 | v0.112-20261230 | 2026-12-30T22:14:43Z | 129 | `9cc45d1e636094e866da316f55b4247082f4653ef52e05b6105da8dd9b05b042` | `816fce45b28981a4650be567ca92b2caac9010053925ca5641cb7a04a8ea8ba8` | `df31ce7c5ed190cc583d152ddca3ffd833604d29b56b14d64f9988ea564d4d39` |
 | v0.111 | v0.111-20261230 | 2026-12-30T19:17:29Z | 128 | `96128dd6ae488bf338c41d077c7be1e564368f59ff36a9bc12a9fe530d2a28b4` | `18924ef4d10ff4f67aa51deb12cd1e39da4317ca4eb8aea6fad15e385f561997` | `04177716b05e263c0601f920aa46a8f59f658c9176c5b5890787d305b2cc7dc6` |
 | v0.110 | v0.110-20261229 | 2026-12-29T21:31:42Z | 126 | `a518cc2027df135703eb4870dffd937dc1c4bde898983bdbb25757fd91e61da3` | `2237b7a71db469821905bfd79d24c54236532bbf16c3d59562220744d31eef1b` | `d41d42dd41111ee3e9904499c7b6ae5436484771f6970dbadf4e0d1b40b9aad9` |
 | v0.109 | v0.109-20261229 | 2026-12-29T14:49:41Z | 125 | `0cbcbd2993e1e5598b8541d93e047561a2e89847d2f9c059ccf1de8c5c425ed7` | `4b95be2096155716c564d32b7c4aa870cea2fa18301c70c1adf859a5e360a229` | `cace9a69942bb6683302d5646193719bd600b940c59018f27548f15934bcdaea` |
@@ -70,6 +71,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.112 | `3858baf598d5ada8c363d44f5a61be010ae28a1aaa53fe989ea751542f699bac` | `3c7d6c9bfdf910f8a364b9180cfef34d67d76d889e0be4b83d0b37ddab1f457b` | `aaffe4d98e95ed714bae47af71f007488fc788f83ac49d4cea6fbefa5b4b500c` | `316fecc8af99c3fcc6833044b96e350079fe80829f76c7aef3317f8b2eb2ff5b` | `50f36f474508373f105ac47dbf49774ef765f717ed1c5bf836243bd3fb9aefef` |
 | v0.111 | `17d66db4a8da2780a69f0fbf2a5a1e93c2a42e8636c92fa27a4df34181d08111` | `5f9f69b32c37b2bd308dea0e1dd6089206a8537542e6e71ae7e65c10f45ae2b6` | `a3b331964bafc4d53a1a278b74c26c7afc039323a624fa0217fdd66e88ded80b` | `e7d202370eeb9a45e9f5640c3f5845d0c03f8a6c72e73f19fca0b5c2f3ddc84f` | `28baee7cd88a2b5e5a993aed15143c80fd955b68402128076e5ed711b38ad558` |
 | v0.110 | `99144e1d5e6b64d28f7af4b41690ddeb92be9d3a23dfa2094b729ab96b50b5b8` | `314c198fc309d2dc0d0f076df97284afddfa18e65410b132bb44b0996ca12ea5` | `e3359e3787fe563f58c1f380d503f36a999e79172593915fdee3b2559443a230` | `8bc639a2870daae92d640c8837e48dd58fdaccaee4695595b661163af81dee21` | `e5574801884a35d2600022362a648c2fb4e47b0b516e4ba6d354a7085d19a156` |
 | v0.109 | `f0e36ad9f672e84a5e04e18615641f2b4a8660229dd4f9f5002d73677f2b0985` | `70700b4d501c897c49e85c92c1904dfc4d7cb94aeadb67d4773f5d188dae7e72` | `d72ec7e27970689a69535729171dadfb520dcf7aad8c4d07e900d566db37c3d4` | `fd1ade111feace4aeae4cd599935289153e79e39721c1e7e000dc04dfabd6cb4` | `e9bed9ff44226ec6c163550ed9430ca98a038ff4aefec85b7e6d4b1528773943` |
@@ -125,6 +127,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.112** — OP Mainnet default & recommendation, /costs update, and non-custodial L2 ETH bridge
 - **v0.111** — v0.111: H.264 framing-invariant AAD, ciphertext RBSP escaping and multi-slice AVCC fixes for Web/iOS video calls, unstripped SDP for web setLocalDescription, service worker cache clasket-shell-v65 (approved by Alex)
 - **v0.110** — Waves 1-3 feature updates, optional Ethereum Mainnet enabled, and fixes for Web/iOS voice and video calls, including Safari AVCC H.264 video encryption. Service worker cache clasket-shell-v64.
 - **v0.109** — Public Costs & Message Sizes guide at /costs and a summary on the landing page at /#costs, linked from the site navigation, FAQ, footer and in-app Help and About. Covers message size buckets with indicative MegaETH costs, off-chain encrypted attachments and voice notes, and voice/video calls with no per-minute gas. Service worker cache clasket-shell-v63.
