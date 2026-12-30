@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.112",
+  "latest": "v0.113",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.113",
+      "buildSha": "v0.113-20261230",
+      "deployedAtUtc": "2026-12-30T23:17:29.672Z",
+      "workerVersion": 130,
+      "bundleSha256": "0b8e33f7235dbe0c068504271b0c652a49c019e67739565d468c630f277524f8",
+      "buildManifestSha256": "02f30d3819ae08995736eec114d16391add77f38064ca0e1ede188f29273a205",
+      "headersSha256": "6a8747b759457d705865f2ab1beceb4b9a7565782434c04b553e6bbcfa3e62e2",
+      "cspSha256": "46e2d1650d95b58b317221ab21d8ea621ffb998248c42f296c4061db1b8d16aa",
+      "swJsSha256": "6b859e9b4e2577c71253ade28b86319e1d4f15e706c82f75045925f979015c26",
+      "indexHtmlSha256": "846d24b793fc1d12d45e73247b47ee3db0a75fbdb43df81ab9dd8213f14ecd50",
+      "appHtmlSha256": "216ee577801cd45849012c33708cc62e1590c1fb9a90861eb4ccf175daa5f4c8",
+      "agentsHtmlSha256": "8721bc35c564654a5c46ba6707f650d9bcdca0a06ed86b57e2250e87bc11fa5b",
+      "summary": "Restored production relayer build flags fixing attachments; Web attachments default to https://relayer.clasket.com; restored service worker push and notification handlers."
+    },
     {
       "version": "v0.112",
       "buildSha": "v0.112-20261230",
