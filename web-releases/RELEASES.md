@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.117 | v0.117-20261231 | 2026-12-31T21:16:45Z | 140 | `fa4f0790fa5a61d9c026dd842555c6c8be1de76083e7a5c2ccab2f2ca5a69afd` | `5b7e4d6cb768fc14b64b4304dcaf710949c195d25d48bc4b07a2cc092f655775` | `0b25f59efc4fdcf51aa838c0ce711837c4cd9fbd36f672ac0cfe31e3ea179cea` |
 | v0.116 | v0.116-20261231 | 2026-12-31T19:38:21Z | 139 | `058b0fd944eb23e85b6ee7f44c81fe91af70527b1b8c0e73db5b632353925933` | `3f145a1e1287f3db6562d687ab77d92e361d9e18908d342b88af0516e2bf2e9b` | `4695239353a85218df11507d5139518e1a831989993f4deecfb814bdcfd96299` |
 | v0.115 | v0.115-20261231 | 2026-12-31T19:22:06Z | 138 | `d150a8c4d88f2ccc11cf12f660f31a7e9317949a674627858f60c282692ecba1` | `a044b85bfe95f8586ab259a0821021c3305115c7339994c41c87ff9fbb0de4fe` | `4f9424423b72ddeec65082ba5ad66df66f4206286fe7063d2cd83d6e0fecb923` |
 | v0.114 | v0.114-20261231 | 2026-12-31T18:01:48Z | 133 | `b6fd9a05e1eb0a721b00a3d36082a22a8d12b94b9fea56e0ff354af1768768d2` | `7c7b05e76ab285a4d5f155b486f4c5d87271fe9f3bff5d89dc769193fccdbfb8` | `95c6f4268ec18f49794b161037432ed37056d1a688f8a1cfd7a96cb7f756d126` |
@@ -75,6 +76,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.117 | `c785dd04be6c2a215bf4565f5d4c2d1b233ea407609e78bcfcae17053467acc4` | `72a1627f69fb896dbd2846c453ed4c2cfcf7a66703d55f771ed42b1c4517dafb` | `9d3d926dfe9ad19e11bc610fc8ac65327eb9993865aac9bb1ded4ad96574ccfe` | `751c259b27d38188bc7dce416f1a2bec0d7ff17eb8ecc9dedc5648835e1aa8f9` | `2dea4c9d879654c3a69ec4d462b102c849961b14b9649fe6939eb50a95c008b8` |
 | v0.116 | `a0fd3abfdadd16459ab756ef37c466381ad726215da1ac620b85a934b5a99093` | `d2024a1d6b8d72f9094a051b9d58a11b9cdc6c6a4f0ae775c5a258deec6a4e00` | `04e12b250c5d5692bc30141c4f6e3f5a569315bd38be009efaf509bf50804831` | `e8882808c599c1a92163e89e18813246c7ff551df510d57631621d17032a4f1f` | `19631911567939898c585f8cf44ce6203bd5e6ec973820afb47b6d313276975d` |
 | v0.115 | `f7723218b2facf760008be8a180c50e2c0c25b181669411a05ea37a723296bb8` | `72ed53a55597fb08716ea6e0ba58b641988e93ed5dd009c16870dc1324bcc63c` | `bb412f909c41e3568c55906f5c9a361679da1c31aed0133db5061b1a92e37da1` | `9841afe0fdb7012c424978c2fa133e379a7cae3c56dd9cbc064427e1f54f4e29` | `2d4b4b393476dd43f501f86da088344b16dad66daa0a68f1595d2daa221c47f0` |
 | v0.114 | `1ba6446acb5899e81300d900154b20da95c6f97d884c973af868dd8754ef490c` | `9b27f798911d4640e29f182a14011d9c7c93eeed7475ae5264780e1aa4cd7927` | `89f7be97f3ec0dfb2eaed0e2918a2697df14c8ca3af9758e41d2999d6cb1ba17` | `d61e17ee9e6b6b3dd3af6db2d13325a6300364ef12b314252fb9bb5a732d3755` | `93ca4f49760af7af0a53c7d27ab1405e26befc22981cbbb5b59ccbab7c2061b8` |
@@ -135,6 +137,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.117** — Encrypted link previews, session/ratchet fixes, and Web-to-iOS video fix
 - **v0.116** — Web v0.116: local encrypted media storage defaults to Unlimited, with a configurable storage limit, usage readout, and Clear media cache button in Settings; signing out on web now clears the media cache. Service worker cache clasket-shell-v70.
 - **v0.115** — Web v0.115: sender waits for its SLH-DSA signing key before a signed handshake, duplicate key publishes and KeyExists reverts are treated as success, and downloaded photos/attachments are cached locally as ciphertext (150 MB LRU). Service worker cache clasket-shell-v69.
 - **v0.114** — Web v0.114: Agent SDK and /agents default to OP Mainnet, landing gas copy says OP Mainnet ETH, one-off 5,000 and 12,500 credit packs, starter-pack UI, service worker cache clasket-shell-v68.

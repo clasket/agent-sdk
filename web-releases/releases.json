@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.116",
+  "latest": "v0.117",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.117",
+      "buildSha": "v0.117-20261231",
+      "deployedAtUtc": "2026-12-31T21:16:45Z",
+      "workerVersion": 140,
+      "bundleSha256": "fa4f0790fa5a61d9c026dd842555c6c8be1de76083e7a5c2ccab2f2ca5a69afd",
+      "buildManifestSha256": "5b7e4d6cb768fc14b64b4304dcaf710949c195d25d48bc4b07a2cc092f655775",
+      "headersSha256": "0b25f59efc4fdcf51aa838c0ce711837c4cd9fbd36f672ac0cfe31e3ea179cea",
+      "cspSha256": "c785dd04be6c2a215bf4565f5d4c2d1b233ea407609e78bcfcae17053467acc4",
+      "swJsSha256": "2dea4c9d879654c3a69ec4d462b102c849961b14b9649fe6939eb50a95c008b8",
+      "indexHtmlSha256": "72a1627f69fb896dbd2846c453ed4c2cfcf7a66703d55f771ed42b1c4517dafb",
+      "appHtmlSha256": "9d3d926dfe9ad19e11bc610fc8ac65327eb9993865aac9bb1ded4ad96574ccfe",
+      "agentsHtmlSha256": "751c259b27d38188bc7dce416f1a2bec0d7ff17eb8ecc9dedc5648835e1aa8f9",
+      "summary": "Encrypted link previews, session/ratchet fixes, and Web-to-iOS video fix"
+    },
     {
       "version": "v0.116",
       "buildSha": "v0.116-20261231",
