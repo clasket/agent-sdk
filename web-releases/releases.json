@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.114",
+  "latest": "v0.115",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.115",
+      "buildSha": "v0.115-20261231",
+      "deployedAtUtc": "2026-12-31T19:22:06Z",
+      "workerVersion": 138,
+      "bundleSha256": "d150a8c4d88f2ccc11cf12f660f31a7e9317949a674627858f60c282692ecba1",
+      "buildManifestSha256": "a044b85bfe95f8586ab259a0821021c3305115c7339994c41c87ff9fbb0de4fe",
+      "headersSha256": "4f9424423b72ddeec65082ba5ad66df66f4206286fe7063d2cd83d6e0fecb923",
+      "cspSha256": "f7723218b2facf760008be8a180c50e2c0c25b181669411a05ea37a723296bb8",
+      "swJsSha256": "2d4b4b393476dd43f501f86da088344b16dad66daa0a68f1595d2daa221c47f0",
+      "indexHtmlSha256": "72ed53a55597fb08716ea6e0ba58b641988e93ed5dd009c16870dc1324bcc63c",
+      "appHtmlSha256": "bb412f909c41e3568c55906f5c9a361679da1c31aed0133db5061b1a92e37da1",
+      "agentsHtmlSha256": "9841afe0fdb7012c424978c2fa133e379a7cae3c56dd9cbc064427e1f54f4e29",
+      "summary": "Web v0.115: sender waits for its SLH-DSA signing key before a signed handshake, duplicate key publishes and KeyExists reverts are treated as success, and downloaded photos/attachments are cached locally as ciphertext (150 MB LRU). Service worker cache clasket-shell-v69."
+    },
     {
       "version": "v0.114",
       "buildSha": "v0.114-20261231",
