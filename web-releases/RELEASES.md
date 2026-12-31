@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.119 | v0.119-20261231 | 2026-12-31T23:59:26Z | 142 | `e40717c1ee6ff5083055a4fd3f2d8c2b808c9ba66b40c62a374fafe2996d2feb` | `0cc0bafe30550991a02e06cc2e85e18b3151ed3883c3b4a7ce23df1c8fa1817c` | `abca173c9b34c3d81f3d9e6e4d24e10ae60ab3635872d2da7fb992f54445f44c` |
 | v0.118 | v0.118-20261231 | 2026-12-31T22:03:17Z | 141 | `94cbc99abf7965a7e3b67eb36d0ef47df90bfa021162a2bc38400f2571a9cf6a` | `41c09ab112e875c5e0f74a06926e0931c2ac2b93af38f2a50d8a69759f4860fe` | `3e70a1138b2387bce41d5ffa5a4161af5aa8c736f109c467647d79977a94979e` |
 | v0.117 | v0.117-20261231 | 2026-12-31T21:16:45Z | 140 | `fa4f0790fa5a61d9c026dd842555c6c8be1de76083e7a5c2ccab2f2ca5a69afd` | `5b7e4d6cb768fc14b64b4304dcaf710949c195d25d48bc4b07a2cc092f655775` | `0b25f59efc4fdcf51aa838c0ce711837c4cd9fbd36f672ac0cfe31e3ea179cea` |
 | v0.116 | v0.116-20261231 | 2026-12-31T19:38:21Z | 139 | `058b0fd944eb23e85b6ee7f44c81fe91af70527b1b8c0e73db5b632353925933` | `3f145a1e1287f3db6562d687ab77d92e361d9e18908d342b88af0516e2bf2e9b` | `4695239353a85218df11507d5139518e1a831989993f4deecfb814bdcfd96299` |
@@ -77,6 +78,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.119 | `940e94c0e53a17f8e5805228ffd3dd9b9184b40f2b0e23f711fefc614adb3a89` | `346a4083e47009db9df8367e0d8fe6a6322a9d7f2f437234c24bbf27ddee8fe5` | `90da750c4f20ec5432720ffaddd43199781ef02e38502bf99de3237708df57ff` | `7e117e883006944e3445895a9f5a7ac6d732a810b44626133ef945574e712a69` | `3bd094f5b0a04aeb41622728b0645ccca1c2bc52a0503cbdbd2d848a07f2c887` |
 | v0.118 | `c972e7289e066be03f2e68f83c415b167fb5b0c3a0e3d363aaca73f0174fd9a2` | `8e52a3587e54755478467e5090b9311c5a2df33566aed9afe39620f022f37d00` | `f93bea420b6c0de6f5e51ea11e8e01a27a63c5ab74586d0ffa3457d3bb14e2e1` | `a41f137b8ed975777cca69bf0c05717538f891d9a3597b836c327f5ee00b28e7` | `efea67154f13a94cb33e84c1b7b0220967458aee66f622982a9a04e0920457b7` |
 | v0.117 | `c785dd04be6c2a215bf4565f5d4c2d1b233ea407609e78bcfcae17053467acc4` | `72a1627f69fb896dbd2846c453ed4c2cfcf7a66703d55f771ed42b1c4517dafb` | `9d3d926dfe9ad19e11bc610fc8ac65327eb9993865aac9bb1ded4ad96574ccfe` | `751c259b27d38188bc7dce416f1a2bec0d7ff17eb8ecc9dedc5648835e1aa8f9` | `2dea4c9d879654c3a69ec4d462b102c849961b14b9649fe6939eb50a95c008b8` |
 | v0.116 | `a0fd3abfdadd16459ab756ef37c466381ad726215da1ac620b85a934b5a99093` | `d2024a1d6b8d72f9094a051b9d58a11b9cdc6c6a4f0ae775c5a258deec6a4e00` | `04e12b250c5d5692bc30141c4f6e3f5a569315bd38be009efaf509bf50804831` | `e8882808c599c1a92163e89e18813246c7ff551df510d57631621d17032a4f1f` | `19631911567939898c585f8cf44ce6203bd5e6ec973820afb47b6d313276975d` |
@@ -139,6 +141,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.119** — OP Mainnet and Base RPC failover for reads and writes, with automatic log range splitting
 - **v0.118** — Full-screen video calls for 1:1 and group calls, with group spotlight
 - **v0.117** — Encrypted link previews, session/ratchet fixes, and Web-to-iOS video fix
 - **v0.116** — Web v0.116: local encrypted media storage defaults to Unlimited, with a configurable storage limit, usage readout, and Clear media cache button in Settings; signing out on web now clears the media cache. Service worker cache clasket-shell-v70.
