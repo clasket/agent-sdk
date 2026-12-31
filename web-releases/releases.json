@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.113",
+  "latest": "v0.114",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.114",
+      "buildSha": "v0.114-20261231",
+      "deployedAtUtc": "2026-12-31T18:01:48Z",
+      "workerVersion": 133,
+      "bundleSha256": "b6fd9a05e1eb0a721b00a3d36082a22a8d12b94b9fea56e0ff354af1768768d2",
+      "buildManifestSha256": "7c7b05e76ab285a4d5f155b486f4c5d87271fe9f3bff5d89dc769193fccdbfb8",
+      "headersSha256": "95c6f4268ec18f49794b161037432ed37056d1a688f8a1cfd7a96cb7f756d126",
+      "cspSha256": "1ba6446acb5899e81300d900154b20da95c6f97d884c973af868dd8754ef490c",
+      "swJsSha256": "93ca4f49760af7af0a53c7d27ab1405e26befc22981cbbb5b59ccbab7c2061b8",
+      "indexHtmlSha256": "9b27f798911d4640e29f182a14011d9c7c93eeed7475ae5264780e1aa4cd7927",
+      "appHtmlSha256": "89f7be97f3ec0dfb2eaed0e2918a2697df14c8ca3af9758e41d2999d6cb1ba17",
+      "agentsHtmlSha256": "d61e17ee9e6b6b3dd3af6db2d13325a6300364ef12b314252fb9bb5a732d3755",
+      "summary": "Web v0.114: Agent SDK and /agents default to OP Mainnet, landing gas copy says OP Mainnet ETH, one-off 5,000 and 12,500 credit packs, starter-pack UI, service worker cache clasket-shell-v68."
+    },
     {
       "version": "v0.113",
       "buildSha": "v0.113-20261230",
