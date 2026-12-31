@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — 31 December 2026
+
+- **Default network is now OP Mainnet** (`chainId: 10`, `https://mainnet.optimism.io`), matching Clasket web and iOS. Same CREATE2 contract addresses; default relayer stays `https://relayer.clasket.com`.
+- MegaETH (`4326`), Base (`8453`), Arbitrum One (`42161`) and Ethereum (`1`) remain supported. Select with `--chain <name|id>` / `--chain-id <id>` (CLI), `CLASKET_CHAIN` / `CLASKET_CHAIN_ID` (CLI and MCP), or `network: { chainId }` / `network: MEGAETH_CONFIG` (API). Choosing a chain id without an RPC uses that chain's public RPC. A `CLASKET_RPC_URL` / `--rpc` that is a known public RPC (e.g. `https://mainnet.megaeth.com/rpc`) keeps that chain's id. A caller-injected transport with no explicit chain/RPC keeps the transport's own `chainId`.
+- OP Mainnet transactions signed by the SDK use the low 0.0001 gwei priority tip (max fee = 2 x base fee + tip), matching web `opMainnetFees`; falls back to viem estimation when the latest block is unavailable or nearly full.
+- New exports: `DEFAULT_OP_MAINNET_CONFIG`, `DEFAULT_NETWORK_CONFIG`, `MEGAETH_CONFIG`, `OP_MAINNET_CHAIN_ID`, `OP_MAINNET_RPC_URL`, `SUPPORTED_CHAINS`, `CLASKET_GROUP_MAILBOX`, `supportedChainById`, `supportedChainByName`, `chainNameForId`, `networkOverridesFromSelection`, `opMainnetFees`, `OP_PRIORITY_FEE_WEI`, and `ClasketAgent.getNetworkConfig()`. `DEFAULT_MEGAETH_CONFIG` is kept as the MegaETH preset (deprecated name).
+- Delegation certificates remain strictly optional; standalone agents behave as before.
+- Behaviour change: agents that relied on the implicit MegaETH default now use OP Mainnet unless they select MegaETH explicitly.
+
 ## 0.6.1 — 26 December 2026
 
 Compact CSK2 sender-key shares, wire-compatible with Clasket web v0.89.

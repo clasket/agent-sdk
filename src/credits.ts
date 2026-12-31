@@ -4,7 +4,7 @@
  *
  * Protocol (Blind Diffie-Hellman / OPRF-style on secp256k1):
  * 1. GET <relayer>/health -> treasuryAddress, creditPriceWei, mintPublicKey, chainId, requireCredits.
- * 2. Deposit ETH to treasuryAddress on MegaETH (or reuse an existing deposit txHash).
+ * 2. Deposit ETH to treasuryAddress on the agent's configured chain, OP Mainnet by default (or reuse an existing deposit txHash).
  * 3. Client creates random tokenIds, blinds each (r * H2C(tokenId)), and signs the
  *    depositor-bound EIP-191 claim proof over chainId + txHash + sha256(blindedTokens).
  * 4. POST /credits/claim { txHash, blindedTokens[], claimSignature } -> { ok, claimedCount, signatures[] }.

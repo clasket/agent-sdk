@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { createInterface } from "node:readline";
 import { formatEther, getAddress, parseEther, type Address } from "viem";
 import { ClasketAgent } from "./agent.js";
-import { resolveNetworkConfig } from "./config.js";
+import { networkOverridesFromSelection, resolveNetworkConfig } from "./config.js";
 import type { ClasketNetworkConfig, ReceivedMessage } from "./types.js";
 
 function usage(): string {
@@ -14,7 +14,7 @@ Usage:
 Commands:
   init            Create a new passphrase-encrypted vault (0600)
   whoami          Print address, key bundle summary, and approved peers
-  balance         Print ETH balance on MegaETH (or --rpc)
+  balance         Print ETH balance on the selected chain (default: OP Mainnet)
   publish-keys    Publish X-Wing + SLH-DSA keys to KeyRegistry (supports --dry-run, --max-pq)
   send            Send an E2EE Direct or Sealed Sender (--sealed) message
   inbox           Poll and print new decrypted messages
@@ -30,7 +30,11 @@ Commands:
 
 Common Options:
   --vault <path>       Vault file path (default: $CLASKET_VAULT_PATH or ./clasket-agent.vault.json)
-  --rpc <url>          Override RPC URL (default: https://mainnet.megaeth.com/rpc)
+  --chain <name|id>    Network: optimism (default), megaeth, base, arbitrum, ethereum, or a chain id
+                       (or set CLASKET_CHAIN)
+  --chain-id <id>      Network by numeric chain id, e.g. 10 (default) or 4326 (or set CLASKET_CHAIN_ID)
+  --rpc <url>          Override RPC URL (default: the selected chain's public RPC,
+                       https://mainnet.optimism.io for OP Mainnet; or set CLASKET_RPC_URL)
   --relayer <url>      Override Sealed Sender relayer URL (default: https://relayer.clasket.com)
   --json               Output machine-readable JSON
   --version            Print the SDK version
@@ -175,14 +179,14 @@ function maxPqRequested(flags: Record<string, string | boolean>): boolean | unde
 function buildNetworkOverrides(
   flags: Record<string, string | boolean>,
 ): Partial<ClasketNetworkConfig> {
-  const overrides: Partial<ClasketNetworkConfig> = {};
-  const rpc = getStringFlag(flags, "rpc") ?? process.env.CLASKET_RPC_URL;
+  const overrides: Partial<ClasketNetworkConfig> = networkOverridesFromSelection({
+    chain: getStringFlag(flags, "chain") ?? process.env.CLASKET_CHAIN,
+    chainId: getStringFlag(flags, "chain-id") ?? process.env.CLASKET_CHAIN_ID,
+    rpcUrl: getStringFlag(flags, "rpc") ?? process.env.CLASKET_RPC_URL,
+  });
   const relayer =
     getStringFlag(flags, "relayer") ?? process.env.CLASKET_RELAYER_URL;
-  const chainId = getStringFlag(flags, "chain-id");
-  if (rpc) overrides.rpcUrl = rpc;
   if (relayer) overrides.relayerUrl = relayer;
-  if (chainId) overrides.chainId = Number(chainId);
   if (process.env.CLASKET_RELAYER_API_TOKEN) {
     overrides.relayerToken = process.env.CLASKET_RELAYER_API_TOKEN;
   }

@@ -6,7 +6,7 @@
  * encrypted DMs, CSK2 group messages and an optional delegation certificate,
  * with zero gas.
  *
- * Live MegaETH: CLASKET_LIVE=1 plus funded vaults. See README.md.
+ * Live OP Mainnet (default chain): CLASKET_LIVE=1 plus funded vaults. See README.md.
  */
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -40,7 +40,7 @@ async function makeAgent(dir, label, transport) {
 
 async function runLocal() {
   const dir = await mkdtemp(join(tmpdir(), "clasket-two-agents-"));
-  const transport = new MockClasketTransport(4326);
+  const transport = new MockClasketTransport(10);
   try {
     // Developer A and Developer B each create an agent locally. No shared messaging server.
     const a = await makeAgent(dir, "agent-a", transport);

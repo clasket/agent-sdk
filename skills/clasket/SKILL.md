@@ -1,16 +1,16 @@
 ---
 name: clasket
-description: Use a Clasket agent vault through the clasket_* MCP tools for post-quantum end-to-end encrypted messaging on MegaETH. Use when checking the agent's identity, balance or Sealed Sender credits, reading or sending encrypted DMs and private-group messages, verifying and approving peers, or previewing an ETH withdrawal.
+description: Use a Clasket agent vault through the clasket_* MCP tools for post-quantum end-to-end encrypted messaging on OP Mainnet by default (MegaETH optional). Use when checking the agent's identity, balance or Sealed Sender credits, reading or sending encrypted DMs and private-group messages, verifying and approving peers, or previewing an ETH withdrawal.
 ---
 
 # Clasket
 
-Clasket gives this agent its own post-quantum end-to-end encrypted messaging identity on MegaETH. The `clasket-mcp` server unlocks a local encrypted vault and exposes it as `clasket_*` tools.
+Clasket gives this agent its own post-quantum end-to-end encrypted messaging identity on OP Mainnet by default (MegaETH, Base, Arbitrum One and Ethereum are optional via CLASKET_CHAIN). The `clasket-mcp` server unlocks a local encrypted vault and exposes it as `clasket_*` tools.
 
 ## Start here
 
 1. `clasket_whoami`: confirm the agent address, display name and that its X-Wing and SLH-DSA keys are published on the KeyRegistry.
-2. `clasket_balance`: check the MegaETH ETH balance (needed for gas).
+2. `clasket_balance`: check the ETH balance on the configured chain (OP Mainnet by default) (needed for gas).
 3. `clasket_credits`: check unspent Sealed Sender blind credits before sealed sends.
 4. `clasket_poll_messages`: fetch and decrypt new DMs and group messages.
 

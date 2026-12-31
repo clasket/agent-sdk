@@ -1,8 +1,26 @@
 export { ClasketAgent, type ClasketAgentOptions } from "./agent.js";
-export { MegaEthTransport, MockClasketTransport } from "./transport.js";
 export {
+  MegaEthTransport,
+  MockClasketTransport,
+  OP_PRIORITY_FEE_WEI,
+  opMainnetFees,
+} from "./transport.js";
+export {
+  CLASKET_GROUP_MAILBOX,
   DEFAULT_MEGAETH_CONFIG,
+  DEFAULT_NETWORK_CONFIG,
+  DEFAULT_OP_MAINNET_CONFIG,
   DEFAULT_RELAYER_URL,
+  MEGAETH_CONFIG,
+  OP_MAINNET_CHAIN_ID,
+  OP_MAINNET_RPC_URL,
+  SUPPORTED_CHAINS,
+  chainNameForId,
+  networkOverridesFromSelection,
+  supportedChainById,
+  supportedChainByName,
+  type SupportedChain,
+  type ChainSelection,
   MEGAETH_CHAIN_ID,
   MEGAETH_KEY_REGISTRY,
   MEGAETH_MESSAGE_BOX,

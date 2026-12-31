@@ -166,8 +166,27 @@ function deserializeSession(raw: SerializedAgentSession): LiveSession {
 }
 
 /**
+ * Resolve the agent network. When the caller injects a transport but does not name a
+ * chain or RPC, follow that transport's chainId (so a custom MegaETH transport keeps
+ * chainId 4326). Otherwise use the defaults (OP Mainnet) and explicit overrides.
+ */
+function resolveAgentNetworkConfig(opts?: ClasketAgentOptions): ClasketNetworkConfig {
+  const network = opts?.network;
+  if (
+    opts?.transport &&
+    network?.chainId === undefined &&
+    network?.rpcUrl === undefined &&
+    typeof opts.transport.chainId === "number"
+  ) {
+    return resolveNetworkConfig({ ...network, chainId: opts.transport.chainId });
+  }
+  return resolveNetworkConfig(network);
+}
+
+/**
  * Headless Clasket agent client.
- * Wire-compatible with live Clasket v35/v36 web clients on MegaETH:
+ * Wire-compatible with live Clasket web clients (OP Mainnet by default; MegaETH and
+ * other supported chains optional):
  * - X-Wing (ML-KEM-768 + X25519) + SLH-DSA-SHA2-128s handshakes
  * - v35 every-turn X-Wing + X25519 double ratchet with compact AAD
  * - v34 fixed-size bucket message padding
@@ -192,6 +211,11 @@ export class ClasketAgent {
   private pushOptions: PushWakeOptions = {};
   /** Messages decrypted by the pre-send inbound sync, delivered on the next poll. */
   private readonly deferredInbound: ReceivedMessage[] = [];
+
+  /** The resolved network this agent uses (chainId, RPC, contract addresses, relayer). */
+  getNetworkConfig(): ClasketNetworkConfig {
+    return { ...this.config };
+  }
 
   private constructor(params: {
     vaultPath: string;
@@ -250,7 +274,7 @@ export class ClasketAgent {
     passphrase: string,
     opts?: ClasketAgentOptions,
   ): Promise<ClasketAgent> {
-    const config = resolveNetworkConfig(opts?.network);
+    const config = resolveAgentNetworkConfig(opts);
     const transport = opts?.transport ?? new MegaEthTransport(config);
     const created = await createEncryptedVaultFile({
       vaultPath,
@@ -281,7 +305,7 @@ export class ClasketAgent {
     passphrase: string,
     opts?: ClasketAgentOptions,
   ): Promise<ClasketAgent> {
-    const config = resolveNetworkConfig(opts?.network);
+    const config = resolveAgentNetworkConfig(opts);
     const transport = opts?.transport ?? new MegaEthTransport(config);
     const unlocked = await unlockEncryptedVaultFile(vaultPath, passphrase);
     const agent = new ClasketAgent({

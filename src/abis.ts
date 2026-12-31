@@ -1,6 +1,7 @@
 /**
  * Minimal viem ABIs for Clasket L2 contracts (KeyRegistry, MessageBox, StealthMailbox).
- * Matches live Clasket v35/v36 contracts on MegaETH (chainId 4326).
+ * Matches the live Clasket contracts, deployed at the same CREATE2 addresses on OP Mainnet (chainId 10, default),
+ * MegaETH (4326), Base (8453), Arbitrum One (42161) and Ethereum (1).
  */
 
 export const KEY_REGISTRY_ABI = [

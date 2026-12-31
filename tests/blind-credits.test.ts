@@ -101,7 +101,7 @@ class MockRelayer {
           ok: true,
           contract: "0x42C11d4758386b2Ec0a48527EF4907091d45FaDa",
           relayer: "0x055374419eA844D03e7E732F43CcE7515deeB0ba",
-          chainId: 4326,
+          chainId: 10,
           requireCredits: true,
           treasuryAddress: TREASURY,
           creditPriceWei: PRICE.toString(),
@@ -125,7 +125,7 @@ class MockRelayer {
         if (!dep) return send(400, { error: "transaction not found" });
         if (dep.to.toLowerCase() !== TREASURY) return send(400, { error: "tx to address is not treasury" });
         const msg = buildClaimProofMessage({
-          chainId: 4326,
+          chainId: 10,
           txHash,
           blindedTokensSha256: await hashBlindedTokens(body.blindedTokens),
         });
@@ -158,7 +158,7 @@ afterEach(async () => {
 });
 
 async function setup(label: string) {
-  const transport = new CreditMockTransport(4326);
+  const transport = new CreditMockTransport(10);
   const relayer = new MockRelayer(transport);
   await relayer.start();
   cleanups.push(() => relayer.stop());
@@ -300,7 +300,7 @@ describe("headless blind credit claiming", () => {
 
 describe("compiled CLI credits commands", () => {
   it("runs credits and claim-credits --dry-run from compiled dist without leaking secrets", async () => {
-    const transport = new CreditMockTransport(4326);
+    const transport = new CreditMockTransport(10);
     const relayer = new MockRelayer(transport);
     await relayer.start();
     cleanups.push(() => relayer.stop());

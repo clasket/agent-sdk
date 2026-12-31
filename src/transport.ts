@@ -13,7 +13,7 @@ import {
   MESSAGE_BOX_ABI,
   STEALTH_MAILBOX_ABI,
 } from "./abis.js";
-import { resolveNetworkConfig } from "./config.js";
+import { chainNameForId, resolveNetworkConfig } from "./config.js";
 import type {
   ClasketNetworkConfig,
   ClasketTransport,
@@ -28,8 +28,48 @@ function normalizeHex(hex: string): Hex {
   return (hex.startsWith("0x") ? hex : `0x${hex}`) as Hex;
 }
 
+/** 0.0001 gwei. OP Mainnet priority tip, matching Clasket web and iOS. */
+export const OP_PRIORITY_FEE_WEI = 100_000n;
+
+export type OpFeeOptions =
+  | {
+      type: "eip1559";
+      maxFeePerGas: bigint;
+      maxPriorityFeePerGas: bigint;
+    }
+  | Record<string, never>;
+
 /**
- * Live MegaETH (or compatible EVM L2) transport using viem + the Clasket Sealed Sender relayer.
+ * Low OP Mainnet fees (same rule as Clasket web `opMainnetFees`). Returns {} on other
+ * chains, or on OP Mainnet when the latest block is unavailable or nearly full, so
+ * viem's own fee estimation applies.
+ */
+export async function opMainnetFees(
+  client: { getBlock: (args: { blockTag: "latest" }) => Promise<{ baseFeePerGas?: bigint | null; gasUsed?: bigint; gasLimit?: bigint }> },
+  chainId: number,
+): Promise<OpFeeOptions> {
+  if (chainId !== 10) return {};
+  try {
+    const block = await client.getBlock({ blockTag: "latest" });
+    if (typeof block.baseFeePerGas !== "bigint") return {};
+    if (
+      typeof block.gasUsed !== "bigint" ||
+      typeof block.gasLimit !== "bigint" ||
+      block.gasLimit <= 0n ||
+      block.gasUsed * 5n >= block.gasLimit * 4n
+    ) return {};
+    return {
+      type: "eip1559",
+      maxPriorityFeePerGas: OP_PRIORITY_FEE_WEI,
+      maxFeePerGas: block.baseFeePerGas * 2n + OP_PRIORITY_FEE_WEI,
+    };
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Live Clasket transport (OP Mainnet by default; MegaETH or any compatible EVM chain) using viem + the Clasket Sealed Sender relayer.
  */
 export class MegaEthTransport implements ClasketTransport {
   readonly config: ClasketNetworkConfig;
@@ -42,7 +82,9 @@ export class MegaEthTransport implements ClasketTransport {
     this.chainId = this.config.chainId;
     this.chain = defineChain({
       id: this.config.chainId,
-      name: this.config.chainId === 4326 ? "MegaETH" : `Clasket-${this.config.chainId}`,
+      name: chainNameForId(this.config.chainId).startsWith("Chain ")
+        ? `Clasket-${this.config.chainId}`
+        : chainNameForId(this.config.chainId),
       nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
       rpcUrls: { default: { http: [this.config.rpcUrl] } },
     });
@@ -50,6 +92,11 @@ export class MegaEthTransport implements ClasketTransport {
       chain: this.chain,
       transport: http(this.config.rpcUrl),
     });
+  }
+
+  /** OP Mainnet low-tip fees for transactions this transport signs; {} elsewhere. */
+  private async opFees(): Promise<OpFeeOptions> {
+    return opMainnetFees(this.publicClient, this.chainId);
   }
 
   private walletFor(privateKeyHex: Hex) {
@@ -85,15 +132,22 @@ export class MegaEthTransport implements ClasketTransport {
     maxFeePerGas?: bigint;
   }): Promise<Hex> {
     const { client, account } = this.walletFor(params.privateKeyHex);
+    let fees: Record<string, unknown> = {};
+    if (params.maxFeePerGas !== undefined) {
+      fees = { maxFeePerGas: params.maxFeePerGas, type: "eip1559" as const };
+      if (this.chainId === 10 && params.maxFeePerGas >= OP_PRIORITY_FEE_WEI) {
+        fees.maxPriorityFeePerGas = OP_PRIORITY_FEE_WEI;
+      }
+    } else {
+      fees = await this.opFees();
+    }
     return client.sendTransaction({
       account,
       chain: this.chain,
       to: params.to,
       value: params.value,
       ...(params.gas !== undefined ? { gas: params.gas } : {}),
-      ...(params.maxFeePerGas !== undefined
-        ? { maxFeePerGas: params.maxFeePerGas, type: "eip1559" as const }
-        : {}),
+      ...fees,
     });
   }
 
@@ -123,11 +177,16 @@ export class MegaEthTransport implements ClasketTransport {
       });
     }
     let maxFeePerGas: bigint | undefined;
-    try {
-      const fees = await this.publicClient.estimateFeesPerGas();
-      maxFeePerGas = fees.maxFeePerGas;
-    } catch {
-      maxFeePerGas = undefined;
+    const opFees = await this.opFees();
+    if ("maxFeePerGas" in opFees) {
+      maxFeePerGas = opFees.maxFeePerGas;
+    } else {
+      try {
+        const fees = await this.publicClient.estimateFeesPerGas();
+        maxFeePerGas = fees.maxFeePerGas;
+      } catch {
+        maxFeePerGas = undefined;
+      }
     }
     if (maxFeePerGas === undefined || maxFeePerGas <= 0n) {
       maxFeePerGas = await this.publicClient.getGasPrice();
@@ -225,6 +284,7 @@ export class MegaEthTransport implements ClasketTransport {
     const hash = await client.writeContract({
       account,
       chain: this.chain,
+      ...(await this.opFees()),
       address: this.config.keyRegistry,
       abi: KEY_REGISTRY_ABI,
       functionName: "publishKey",
@@ -242,6 +302,7 @@ export class MegaEthTransport implements ClasketTransport {
     const hash = await client.writeContract({
       account,
       chain: this.chain,
+      ...(await this.opFees()),
       address: this.config.keyRegistry,
       abi: KEY_REGISTRY_ABI,
       functionName: "setMinAlgorithmPolicy",
@@ -261,6 +322,7 @@ export class MegaEthTransport implements ClasketTransport {
     const hash = await client.writeContract({
       account,
       chain: this.chain,
+      ...(await this.opFees()),
       address: this.config.messageBox,
       abi: MESSAGE_BOX_ABI,
       functionName: "establishPairwiseEpoch",
@@ -280,6 +342,7 @@ export class MegaEthTransport implements ClasketTransport {
     const hash = await client.writeContract({
       account,
       chain: this.chain,
+      ...(await this.opFees()),
       address: this.config.messageBox,
       abi: MESSAGE_BOX_ABI,
       functionName: "sendPairwiseEpochMessage",
@@ -340,6 +403,7 @@ export class MegaEthTransport implements ClasketTransport {
     const hash = await client.writeContract({
       account,
       chain: this.chain,
+      ...(await this.opFees()),
       address: this.config.stealthMailbox,
       abi: STEALTH_MAILBOX_ABI,
       functionName: "post",

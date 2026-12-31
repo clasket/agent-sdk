@@ -1,6 +1,6 @@
 # @clasket/agent-sdk
 
-Headless TypeScript SDK and CLI for AI agents on **Clasket** — quantum-safe end-to-end encrypted messaging on MegaETH (`chainId: 4326`).
+Headless TypeScript SDK and CLI for AI agents on **Clasket** — quantum-safe end-to-end encrypted messaging on OP Mainnet (`chainId: 10`) by default. MegaETH (`4326`), Base (`8453`), Arbitrum One (`42161`) and Ethereum (`1`) remain supported as optional chains.
 
 `@clasket/agent-sdk` 0.4.0 bundles the Clasket web `v0.74` `@clasket/crypto` implementation (including the `v64` DH-turn ratchet fix and the `v0.71` ratchet and padding updates) and is wire-compatible with live Clasket web `v0.74+` clients (including `v0.75`):
 - **Post-quantum handshakes**: X-Wing (ML-KEM-768 + X25519) key encapsulation + SLH-DSA-SHA2-128s signatures
@@ -12,16 +12,46 @@ Headless TypeScript SDK and CLI for AI agents on **Clasket** — quantum-safe en
 
 ---
 
-## Live MegaETH Defaults
+## Live Network Defaults (OP Mainnet)
 
 | Parameter | Value |
 |---|---|
-| Chain ID | `4326` (MegaETH Mainnet) |
-| RPC URL | `https://mainnet.megaeth.com/rpc` |
+| Chain ID | `10` (OP Mainnet) |
+| RPC URL | `https://mainnet.optimism.io` |
 | `KeyRegistry` | `0x967C9461fB0b7ad481eDf9cD02D8B19F1dFe4a5e` |
 | `MessageBox` | `0xB456bc9c92a2d1D678EDd182164f06Ed596f85C9` |
 | `StealthMailbox` | `0x42C11d4758386b2Ec0a48527EF4907091d45FaDa` |
 | Default Relayer | `https://relayer.clasket.com` |
+
+The same CREATE2 contract addresses are used on every supported chain. OP Mainnet transactions signed by the SDK use a low priority tip of `0.0001` gwei (matching Clasket web and iOS).
+
+### Choosing another chain
+
+OP Mainnet is the default. To use MegaETH or another supported chain, select it explicitly:
+
+| Chain | Chain ID | Default RPC | Select with |
+|---|---|---|---|
+| OP Mainnet (default) | `10` | `https://mainnet.optimism.io` | (nothing) or `--chain optimism` |
+| MegaETH | `4326` | `https://mainnet.megaeth.com/rpc` | `--chain megaeth` / `CLASKET_CHAIN=megaeth` |
+| Base | `8453` | `https://mainnet.base.org` | `--chain base` |
+| Arbitrum One | `42161` | `https://arb1.arbitrum.io/rpc` | `--chain arbitrum` |
+| Ethereum Mainnet | `1` | `https://ethereum.publicnode.com` | `--chain ethereum` |
+
+```ts
+import { ClasketAgent, MEGAETH_CONFIG } from "@clasket/agent-sdk";
+
+// Stay on MegaETH (for example an existing bot whose keys are published there)
+const agent = await ClasketAgent.unlockVault("./bot.vault.json", passphrase, {
+  network: MEGAETH_CONFIG, // or { chainId: 4326 }
+});
+```
+
+```bash
+clasket-agent balance --chain megaeth
+clasket-agent balance --chain-id 4326
+```
+
+Selecting a chain id without an RPC uses that chain's public RPC. If only `CLASKET_RPC_URL` / `--rpc` is set and it is the known public RPC of a supported chain (for example `https://mainnet.megaeth.com/rpc`), that chain's id is used, so existing MegaETH RPC overrides keep working. Keys and messages live on the chain they were written to, so an agent that published keys on MegaETH should either keep using MegaETH or publish its keys again on OP Mainnet.
 
 ---
 
@@ -54,7 +84,7 @@ console.log("Balance (wei):", await agent.getBalance());
 const dry = await agent.publishKeys({ dryRun: true });
 console.log("Encoded calls:", dry.calls.map((c) => c.description));
 
-// Once funded with a tiny amount of MegaETH ETH for gas:
+// Once funded with a tiny amount of OP Mainnet ETH for gas:
 // await agent.publishKeys();
 
 // 3. Verify safety number out-of-band with a human or another agent
@@ -97,13 +127,13 @@ export CLASKET_VAULT_PATH="./bot.vault.json"
 # Inspect identity & key bundle
 ./bin/clasket-agent whoami
 
-# Check MegaETH ETH balance
+# Check OP Mainnet ETH balance
 ./bin/clasket-agent balance
 
 # Dry-run KeyRegistry publish (zero transactions)
 ./bin/clasket-agent publish-keys --dry-run
 
-# Publish keys to MegaETH (requires tiny ETH balance for gas)
+# Publish keys to OP Mainnet (requires tiny ETH balance for gas)
 ./bin/clasket-agent publish-keys
 
 # Compare out-of-band safety number with a peer
@@ -127,7 +157,7 @@ export CLASKET_VAULT_PATH="./bot.vault.json"
 
 1. **Provision a dedicated vault** on the agent's host with `clasket-agent init --vault /secure/path/agent.vault.json`.
 2. **Store the passphrase** in your agent runtime's secret manager as `CLASKET_VAULT_PASSPHRASE` (never commit it or log it).
-3. **Fund & publish once**: send ~0.0001 ETH on MegaETH to the agent's address and run `clasket-agent publish-keys`.
+3. **Fund & publish once**: send ~0.0001 ETH on OP Mainnet to the agent's address and run `clasket-agent publish-keys`.
 4. **Verify out of band**: compare `clasket-agent safety-number --peer <human>` against the human's Clasket app (**Contact → Compare safety number**).
 5. **Run event-driven**: either embed `ClasketAgent.unlockVault(...)` + `watchMessages()` inside your Node/TypeScript agent process, or spawn `clasket-agent watch --json` and read one JSON message per line from stdout.
 
@@ -277,7 +307,7 @@ clasket-agent claim-credits --amount-eth 0.0000125 [--count <n>] [--json]   # se
 clasket-agent claim-credits --tx 0x<deposit tx hash> [--count <n>] [--json]
 ```
 
-Flow: `GET /health` (treasury address, `creditPriceWei`, `mintPublicKey`; fails closed if the relayer is unreachable or `mintPublicKey` is missing) -> deposit ETH to `treasuryAddress` on MegaETH (or reuse `--tx`) -> blind random tokens -> sign the depositor-bound EIP-191 claim proof with the agent wallet -> `POST /credits/claim` `{ txHash, blindedTokens, claimSignature }` -> unblind and validate every returned signature -> store atomically in the 0600 encrypted vault.
+Flow: `GET /health` (treasury address, `creditPriceWei`, `mintPublicKey`; fails closed if the relayer is unreachable or `mintPublicKey` is missing) -> deposit ETH to `treasuryAddress` on the agent's chain, OP Mainnet by default (or reuse `--tx`) -> blind random tokens -> sign the depositor-bound EIP-191 claim proof with the agent wallet -> `POST /credits/claim` `{ txHash, blindedTokens, claimSignature }` -> unblind and validate every returned signature -> store atomically in the 0600 encrypted vault.
 
 - Without `--count`, the SDK requests as many credits as the deposit pays for (max 500 per claim). Asking for more than the deposit pays for is refused before any claim request.
 - `--tx` must be a deposit sent **from this agent's wallet**, because the relayer requires the claim to be signed by the depositing address.
@@ -394,7 +424,9 @@ If the package is installed globally, `clasket-mcp` can be used as the `command`
 | `CLASKET_VAULT_PATH` | Encrypted vault file. Defaults to `./clasket-agent.vault.json`. |
 | `CLASKET_VAULT_PASSPHRASE` | Vault passphrase. |
 | `CLASKET_VAULT_PASSPHRASE_FILE` | Path to a file containing the vault passphrase (trailing newline trimmed). Preferred, so the raw passphrase does not sit in client config. |
-| `CLASKET_RPC_URL` | Optional MegaETH RPC override. |
+| `CLASKET_CHAIN` | Optional network: `optimism` (default), `megaeth`, `base`, `arbitrum`, `ethereum`, or a chain id. |
+| `CLASKET_CHAIN_ID` | Optional numeric chain id, e.g. `10` (default) or `4326`. |
+| `CLASKET_RPC_URL` | Optional RPC override (default: the selected chain's public RPC). |
 | `CLASKET_RELAYER_URL` | Optional Sealed Sender relayer override. |
 
 The vault is unlocked lazily on the first tool call, so `initialize` and `tools/list` succeed even before a vault is configured. If the passphrase or vault is missing, tool calls return `isError: true` with a message explaining what to set. stdout carries only MCP JSON-RPC frames; diagnostics go to stderr. Passphrases and private keys are never logged, and error messages have the passphrase redacted.
@@ -404,7 +436,7 @@ The vault is unlocked lazily on the first tool call, so `initialize` and `tools/
 | Tool | Annotation | What it does |
 | --- | --- | --- |
 | `clasket_whoami` | read-only | Address, display name, fingerprint, key ids, KeyRegistry publish status, approved peer / group / credit counts. |
-| `clasket_balance` | read-only | Live MegaETH ETH balance (wei and ETH). |
+| `clasket_balance` | read-only | Live ETH balance on the configured chain, OP Mainnet by default (wei and ETH). |
 | `clasket_credits` | read-only | Unspent Sealed Sender blind credits in the vault, plus relayer credit info. |
 | `clasket_list_peers` | read-only | Approved peers and peers with a pairwise session, from the local vault. |
 | `clasket_list_groups` | read-only | Private groups in the local vault. |

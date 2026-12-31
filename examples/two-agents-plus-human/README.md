@@ -24,7 +24,7 @@ The script uses the in-memory mock transport and the real cryptographic handshak
 
 `agent-a.mjs` and `agent-b.mjs` are the independent entry points. Without `CLASKET_LIVE=1` they exit after pointing at the local demo.
 
-## Live MegaETH
+## Live OP Mainnet (default chain)
 
 Live mode spends gas from funded vaults. It is off unless you set `CLASKET_LIVE=1`.
 
