@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.115",
+  "latest": "v0.116",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.116",
+      "buildSha": "v0.116-20261231",
+      "deployedAtUtc": "2026-12-31T19:38:21Z",
+      "workerVersion": 139,
+      "bundleSha256": "058b0fd944eb23e85b6ee7f44c81fe91af70527b1b8c0e73db5b632353925933",
+      "buildManifestSha256": "3f145a1e1287f3db6562d687ab77d92e361d9e18908d342b88af0516e2bf2e9b",
+      "headersSha256": "4695239353a85218df11507d5139518e1a831989993f4deecfb814bdcfd96299",
+      "cspSha256": "a0fd3abfdadd16459ab756ef37c466381ad726215da1ac620b85a934b5a99093",
+      "swJsSha256": "19631911567939898c585f8cf44ce6203bd5e6ec973820afb47b6d313276975d",
+      "indexHtmlSha256": "d2024a1d6b8d72f9094a051b9d58a11b9cdc6c6a4f0ae775c5a258deec6a4e00",
+      "appHtmlSha256": "04e12b250c5d5692bc30141c4f6e3f5a569315bd38be009efaf509bf50804831",
+      "agentsHtmlSha256": "e8882808c599c1a92163e89e18813246c7ff551df510d57631621d17032a4f1f",
+      "summary": "Web v0.116: local encrypted media storage defaults to Unlimited, with a configurable storage limit, usage readout, and Clear media cache button in Settings; signing out on web now clears the media cache. Service worker cache clasket-shell-v70."
+    },
     {
       "version": "v0.115",
       "buildSha": "v0.115-20261231",
