@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.124",
+  "latest": "v0.125",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.125",
+      "buildSha": "v0.125-20270101",
+      "deployedAtUtc": "2027-01-01T21:58:14Z",
+      "workerVersion": 148,
+      "bundleSha256": "1034960590a92fbd2d1c6ea47203a6b67b246e968758a8e2d0012f01e8dc0d95",
+      "buildManifestSha256": "978031dc3fb968226179e3249619edf884c02cd5adb37c6384d8481833664896",
+      "headersSha256": "a06231baef6a304c11b9f8c4ae10993ab46f0cab9c9e2c886dbd952bd91561c5",
+      "cspSha256": "7a5b87e1a1c4f3c0acce5c7bd5390cd931f8720996c464e121736d23b6510fc5",
+      "swJsSha256": "eb0acf33bd752aed2e95cc05280b98c6096b7aa19c807362e2e8a1c814e7a3ba",
+      "indexHtmlSha256": "9478e9fbcd47769c6e0e7033ae5b3091fcb42a9c5c8c84a5879243a71b47e8fe",
+      "appHtmlSha256": "93b5864150b7985e7c114bfbb8a41287994dc42afa8d4460ecddc06b7a3becda",
+      "agentsHtmlSha256": "14a40d33b33f6193ebb6226c5f883af096a685891b7f91b9f6881e938ce640bb",
+      "summary": "Phase 2 shared group engine, encrypted group keys in clasket-state-sync-v1, and signed AdminEpochCert non-admin recovery"
+    },
     {
       "version": "v0.124",
       "buildSha": "v0.124-20270101",
