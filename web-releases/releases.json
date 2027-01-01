@@ -2,7 +2,7 @@
   "schema": "clasket-web-releases/v1",
   "site": "https://clasket.com",
   "hashAlgorithm": "sha256",
-  "latest": "v0.119",
+  "latest": "v0.120",
   "notes": {
     "buildManifestSha256": "SHA-256 of the exact bytes of https://clasket.com/build-manifest.json.",
     "headersSha256": "SHA-256 of the Cloudflare _headers file used for that release (headers-vX.txt). This file is not served publicly; the live Content-Security-Policy header is checked instead.",
@@ -21,6 +21,21 @@
     "publicKeyFingerprintSha256": "sha256 of the DER SubjectPublicKeyInfo of release-signing-key.pub"
   },
   "releases": [
+    {
+      "version": "v0.120",
+      "buildSha": "v0.120-20270101",
+      "deployedAtUtc": "2027-01-01T09:42:23Z",
+      "workerVersion": 143,
+      "bundleSha256": "62f08d54e84c498c33358fb6a34d95892033dacd3fb7df90174461eb4792e533",
+      "buildManifestSha256": "3694930e85eb73a9aeebc2b8475cbfbcd7c636128172490f20ee2196d071edec",
+      "headersSha256": "43d94c1b019ebfd8401ac04584d7caea593357ed2738fc017d18e5784a763e44",
+      "cspSha256": "bd4b6f2976ba20f88d592842c8b68980ac6049063e21aa7097680b1b1cd4ac9e",
+      "swJsSha256": "b9935a5004635aa970b9a95745082d666319729d295598112a32e47a56015140",
+      "indexHtmlSha256": "890e8e86e0b2354b256d402cc2432740c40689b323403042b09d24ba6e568e1f",
+      "appHtmlSha256": "5b3826fc859d5cf8014991e364f052a53d5d22a7f3761f944f29d12a5068c11a",
+      "agentsHtmlSha256": "a5ebd030802055d821d9e82391447c1289b6a42d9311d158c173005c59846b29",
+      "summary": "Fast secure-session reset and same-wallet multi-device messaging via self-wrapped DM epochs."
+    },
     {
       "version": "v0.119",
       "buildSha": "v0.119-20261231",
