@@ -24,6 +24,7 @@ Newest first. Hashes are SHA-256, lowercase hex.
 
 | Version | Build | Deployed (UTC) | Worker | bundleSha256 | buildManifestSha256 | headersSha256 |
 | --- | --- | --- | --- | --- | --- | --- |
+| v0.127 | v0.127-20270102 | 2027-01-02T10:54:52Z | 150 | `979d0ed8ee7f9ff1201b6d986b3264d2ecc4ed60609f6a03f0d96a4194aee615` | `1a24e26dabd01437947cd92d5252b34d8ba23841b3f8927d934aa39f50f33d23` | `c620516f5097749b6c8174b2480b061061ce5f7911e2428f6547ed067f38f4cc` |
 | v0.126 | v0.126-20270101 | 2027-01-01T23:27:54Z | 149 | `a17092e19732388846b86c4a217cf045dfb8143d782c3a8a01fad149c09ea898` | `3ae3c2c8f25e339b29abcaf2e0fee8afea9187b987adce4b170f54e0eac69e05` | `97c532225dcee3f24fb253ea4eea09b347c9de695edacc195ac170f5ad7f7457` |
 | v0.125 | v0.125-20270101 | 2027-01-01T21:58:14Z | 148 | `1034960590a92fbd2d1c6ea47203a6b67b246e968758a8e2d0012f01e8dc0d95` | `978031dc3fb968226179e3249619edf884c02cd5adb37c6384d8481833664896` | `a06231baef6a304c11b9f8c4ae10993ab46f0cab9c9e2c886dbd952bd91561c5` |
 | v0.124 | v0.124-20270101 | 2027-01-01T21:31:10Z | 147 | `55c0a3831a36e886e86881003e48e7732d245c2a2bcfeb7609e650ac274b5805` | `ff2414a99e330226622a3c00af5dd6a2997a94cc81a12d78e8b39aa921254ca0` | `18bf2e1f4dd762228d2e730038922d87ec4ae02e52c64de54c592c838675a030` |
@@ -85,6 +86,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 | Version | cspSha256 | indexHtmlSha256 | appHtmlSha256 | agentsHtmlSha256 | swJsSha256 |
 | --- | --- | --- | --- | --- | --- |
+| v0.127 | `cb930ff81830976eca945a6e442670d0a6560ad039c4f78eef7b631dcecb47db` | `a64e53f3dc0f4393a2e6530af68035b3beea3687ec587e7be04a24de09a371be` | `17b3eac80a90e9010cf3cd973a9bb5a5d80e4e94ade2624ef17b6f2083dbfccc` | `071e94b2b46b032ea19f3a9b54727f5994a174a3b8aa9b9c4fa28eba13382ff4` | `9956ef0074d80e59dafbee6fea21f2fdbc249603657de39552a1e165604001a4` |
 | v0.126 | `c22053a44f67eaf71515daafb9819791852289f3c0c1bc7c35c7aedfa7f6578e` | `504df7eeb459283e89719fc487854ee8ea76a293c865675835f3ed5d22eb6c29` | `64a8845336b5560b472cb57f1a31af12300b52aebbec553eb7d27b9d86e5a687` | `5f87c7e7ceedcc4d1965d9ff03242e3790ded5cbcb52d735efffba50adee81df` | `5e2d89c5487b7990eb73bed0e1b71adac69262ee6598acf14c7feb4cbd5702c1` |
 | v0.125 | `7a5b87e1a1c4f3c0acce5c7bd5390cd931f8720996c464e121736d23b6510fc5` | `9478e9fbcd47769c6e0e7033ae5b3091fcb42a9c5c8c84a5879243a71b47e8fe` | `93b5864150b7985e7c114bfbb8a41287994dc42afa8d4460ecddc06b7a3becda` | `14a40d33b33f6193ebb6226c5f883af096a685891b7f91b9f6881e938ce640bb` | `eb0acf33bd752aed2e95cc05280b98c6096b7aa19c807362e2e8a1c814e7a3ba` |
 | v0.124 | `13901348405f2399b59e87c59509add69b6b195efc8b2beb76ef4ba555ed72c0` | `bbc539e3bb6b2f17b222cc3d8deb115c86476f1f8e9f97f54e230f3986c2ead9` | `62e2397f6cb98b668123c629f34719c417699bb9e71a7715dad45b3d1e3eb26d` | `032951fa4cdc702fc29e1b708402c6227b1d7cb1a706b278f2f3c31f96afdd0c` | `69162ded7a9efc643b2b757b220613f4c310f89c1de268e9a18c7a3067b5f2da` |
@@ -155,6 +157,7 @@ v0.70 deploy notes record 22:29 GMT and do not record the seconds.
 
 ### Notes
 
+- **v0.127** — Multi-device group Sender Keys (per-device storage + self-DM sync)
 - **v0.126** — Hybrid PQ (SLH-DSA-SHA2-128s + EIP-191) AdminEpochCert recovery certificates with fail-closed KeyRegistry RPC lookup
 - **v0.125** — Phase 2 shared group engine, encrypted group keys in clasket-state-sync-v1, and signed AdminEpochCert non-admin recovery
 - **v0.124** — Phase 1 group epoch auto-heal, persisted future-epoch message buffer, same-epoch topic alignment, and StealthMailbox tag lookback
